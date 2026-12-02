@@ -25,6 +25,16 @@
 .tagchip{display:inline-flex;border:1px solid #4b3337;color:#fca5a5;border-radius:20px;padding:5px 9px;font-size:10px;margin:3px;background:transparent}
 .tagchip.active{background:#39272b;border-color:#a34c53;color:white}
 
+
+.focus-warning{margin:14px 0 0;padding:13px 14px;border:1px solid #ff3434;background:#4a1118;color:#fff;border-radius:12px;font-size:12px;font-weight:750;line-height:1.45;box-shadow:0 0 0 1px #ff343455,0 0 20px #ef444455;animation:focusWarningFlash .55s steps(2,end) infinite}
+@keyframes focusWarningFlash{0%,100%{background:#4a1118;box-shadow:0 0 0 1px #ff343455,0 0 15px #ef444455}50%{background:#e11d2e;box-shadow:0 0 0 2px #ff7777,0 0 26px #ff1f35}}
+.tools-menu-wrap{position:relative;margin:18px 0 8px;display:flex;justify-content:flex-end}
+#toolsMoreToggle{min-width:48px;font-size:20px;letter-spacing:3px;padding:7px 13px}
+.tools-quick-menu{position:absolute;right:0;top:48px;z-index:15;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:min(100%,330px);padding:12px;background:#1b1d23;border:1px solid var(--line);border-radius:15px;box-shadow:0 14px 35px #0009}
+.tools-quick-menu[hidden]{display:none}
+.tools-quick-menu .btn{text-align:left}
+#tool-stopwatch,#tool-history,#tool-pomodoro,#tool-folders,#tool-notifications,#tool-install{scroll-margin-top:18px}
+
 </style>
 </head>
 <body>
@@ -38,11 +48,15 @@
 <div class="stat"><span>This week</span><strong id="weekTotal">0h</strong><span>focused time</span></div>
 <div class="stat"><span>All time</span><strong id="allTotal">0h</strong><span>since you began</span></div>
 </div>
-<div class="panel"><div class="section-head" style="margin:0 0 6px"><h2>Weekly focus</h2><span class="eyebrow">Last 7 days · hours</span></div><div class="barrow" id="weekChart"></div><div class="chart-labels"><span>Daily focus time</span><span id="weekPeak"></span></div></div>
+<div class="section-head"><h2>Start a focus session</h2><button class="btn small" onclick="openTask()">+ New task</button></div>
+<div class="panel focus-hero"><div class="eyebrow">Current task</div><div class="focus-task" id="focusTaskName">Choose a task to begin</div><div class="focus-ring"><div><div class="eyebrow" id="focusStatus">READY WHEN YOU ARE</div><div class="focus-clock" id="focusClock">00:00</div><div class="sub" id="focusSub">Time spent focusing</div></div></div><div class="focus-actions"><button class="btn primary" id="startFocusBtn" onclick="startFocus()">Start focus</button><button class="btn" id="stopFocusBtn" onclick="stopFocus()" style="display:none">End session</button></div><div class="focus-warning" id="focusWarning" role="alert" aria-live="assertive" hidden>⚠ Focus Guard noticed movement. Stay on your task — your session is still running.</div><div class="sensor-note">◉ <b>Face-down start</b><br>Turn on Focus Guard, then place your phone face down within 5 seconds. A short tech cue confirms when your task starts. Pick it up to receive a warning; the session will keep running. Motion access requires Chrome permission and a supported phone.</div><div style="margin-top:13px;display:flex;justify-content:center;gap:8px"><button class="btn small" id="guardBtn" onclick="toggleGuard()">Enable Focus Guard</button><button class="btn small ghost" onclick="chooseFocusTask()">Choose task</button></div></div>
+</section>
+
+<section class="page" id="page-graph">
+<div class="eyebrow">Your consistency, visualized</div><h1>Progress graph</h1><div class="sub">Explore your focus history by week, month and day.</div>
+<div class="panel" style="margin-top:20px"><div class="section-head" style="margin:0 0 6px"><h2>Weekly focus</h2><span class="eyebrow">Last 7 days · hours</span></div><div class="barrow" id="weekChart"></div><div class="chart-labels"><span>Daily focus time</span><span id="weekPeak"></span></div></div>
 <div class="panel"><div class="section-head" style="margin:0"><h2>Monthly rhythm</h2><span class="eyebrow" id="monthName"></span></div><div class="month-bars" id="monthChart"></div><div class="sub" style="margin-top:12px">Tap a date to see what you worked on.</div></div>
 <div class="panel"><div class="calendar-head"><button id="prevMonth">‹</button><h3 id="calendarTitle">Calendar</h3><button id="nextMonth">›</button></div><div class="weekdays"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="calendar-grid" id="calendarGrid"></div><div id="dateRecords" class="sub" style="margin-top:14px">Select a date to view your focus record.</div></div>
-<div class="section-head"><h2>Start a focus session</h2><button class="btn small" onclick="openTask()">+ New task</button></div>
-<div class="panel focus-hero"><div class="eyebrow">Current task</div><div class="focus-task" id="focusTaskName">Choose a task to begin</div><div class="focus-ring"><div><div class="eyebrow" id="focusStatus">READY WHEN YOU ARE</div><div class="focus-clock" id="focusClock">00:00</div><div class="sub" id="focusSub">Time spent focusing</div></div></div><div class="focus-actions"><button class="btn primary" id="startFocusBtn" onclick="startFocus()">Start focus</button><button class="btn" id="stopFocusBtn" onclick="stopFocus()" style="display:none">End session</button></div><div class="sensor-note">◉ <b>Face-down start</b><br>Turn on Focus Guard, then place your phone face down within 5 seconds. A short tech cue confirms when your task starts. Pick it up to end the session. Motion access requires Chrome permission and a supported phone.</div><div style="margin-top:13px;display:flex;justify-content:center;gap:8px"><button class="btn small" id="guardBtn" onclick="toggleGuard()">Enable Focus Guard</button><button class="btn small ghost" onclick="chooseFocusTask()">Choose task</button></div></div>
 </section>
 
 <section class="page" id="page-tasks">
@@ -61,14 +75,15 @@
 
 <section class="page" id="page-tools">
  <div class="eyebrow">More ways to stay consistent</div><h1>Your tools</h1><div class="sub">Timers, saved work sessions, workspace folders and notification sounds.</div>
- <div class="section-head"><h2>Stopwatch</h2><span class="eyebrow" id="swState">READY</span></div>
+ <div class="tools-menu-wrap"><button class="btn" id="toolsMoreToggle" aria-expanded="false" onclick="toggleToolsMenu()">•••</button><div id="toolsQuickMenu" class="tools-quick-menu" hidden><button class="btn small" onclick="jumpToTool('tool-stopwatch')">Stopwatch</button><button class="btn small" onclick="jumpToTool('tool-history')">Saved sessions</button><button class="btn small" onclick="jumpToTool('tool-pomodoro')">Pomodoro</button><button class="btn small" onclick="jumpToTool('tool-folders')">Folders &amp; tags</button><button class="btn small" onclick="jumpToTool('tool-notifications')">Notifications</button><button class="btn small" onclick="jumpToTool('tool-install')">Install app</button></div></div>
+ <div class="section-head" id="tool-stopwatch"><h2>Stopwatch</h2><span class="eyebrow" id="swState">READY</span></div>
  <div class="panel">
   <div class="toolclock" id="swClock">00:00:00</div>
   <label class="field"><span>What are you working on?</span><input id="swName" placeholder="e.g. Design practice"></label>
   <div class="toolrow"><button class="btn primary" id="swToggle" onclick="extraToggleSW()">Start</button><button class="btn" onclick="extraSaveSW()">Stop &amp; Save</button><button class="btn" onclick="extraResetSW()">Reset</button></div>
  </div>
- <div class="section-head"><h2>Saved sessions</h2><span class="eyebrow" id="swCount">0 records</span></div><div class="panel" id="swHistory"><div class="empty">Your saved sessions will appear here.</div></div>
- <div class="section-head"><h2>Pomodoro timer</h2><span class="eyebrow">Independent timer</span></div>
+ <div class="section-head" id="tool-history"><h2>Saved sessions</h2><span class="eyebrow" id="swCount">0 records</span></div><div class="panel" id="swHistory"><div class="empty">Your saved sessions will appear here.</div></div>
+ <div class="section-head" id="tool-pomodoro"><h2>Pomodoro timer</h2><span class="eyebrow">Independent timer</span></div>
  <div class="panel">
   <div class="toolrow"><button class="btn small" onclick="extraPomoPreset(25)">Focus 25m</button><button class="btn small" onclick="extraPomoPreset(5)">Short 5m</button><button class="btn small" onclick="extraPomoPreset(15)">Long 15m</button></div>
   <div class="toolclock" id="extraPomoClock">25:00</div>
@@ -76,9 +91,9 @@
   <div class="toolrow"><button class="btn primary" id="extraPomoToggle" onclick="extraTogglePomo()">Start</button><button class="btn" onclick="extraResetPomo()">Reset</button></div>
   <p class="sub" id="extraPomoStatus" style="text-align:center;margin-top:10px">Ready when you are.</p>
  </div>
- <div class="section-head"><h2>Folders &amp; tags</h2><button class="btn small" onclick="extraAddFolder()">+ Folder</button></div>
+ <div class="section-head" id="tool-folders"><h2>Folders &amp; tags</h2><button class="btn small" onclick="extraAddFolder()">+ Folder</button></div>
  <div class="panel"><div id="extraFolderList"></div><div class="sub" style="margin-top:9px">Assign folders and tags while editing a task. Select a tag to filter your task list.</div><div id="extraTagList" style="margin-top:9px"></div></div>
- <div class="section-head"><h2>Notifications &amp; sound</h2></div>
+ <div class="section-head" id="tool-notifications"><h2>Notifications &amp; sound</h2></div>
  <div class="panel">
   <label class="field"><span>Reminder sound</span><select id="extraSound" onchange="extraSaveSound()"><option value="chime">Minimal chime</option><option value="pulse">Soft pulse</option><option value="digital">Digital bell</option><option value="alert">Crisp alert</option></select></label>
   <label class="field"><span>Custom ringtone file (optional)</span><input id="extraCustomSound" type="file" accept="audio/*" onchange="extraLoadCustomSound(event)"></label>
@@ -86,12 +101,13 @@
   <div class="toolrow"><button class="btn" onclick="extraPreviewSound()">Preview sound</button><button class="btn" onclick="askNotifications()">Enable notifications</button></div>
   <p class="sub" style="margin-top:9px">Task and habit reminders use browser notifications. Keep this app open for scheduled in-page reminders; browser delivery may vary when it is closed.</p>
  </div>
- <div class="section-head"><h2>Install app</h2></div><div class="panel"><p class="sub">Install Dotday on a supported browser for an app-like experience.</p><button class="btn primary" onclick="extraInstallApp()">Install app</button></div>
+ <div class="section-head" id="tool-install"><h2>Install app</h2></div><div class="panel"><p class="sub">Install Dotday on a supported browser for an app-like experience.</p><button class="btn primary" onclick="extraInstallApp()">Install app</button></div>
 </section>
 
 </div>
 <nav class="nav">
 <button class="active" data-page="focus"><span class="ico">◉</span>Focus</button>
+<button data-page="graph"><span class="ico">▥</span>Graph</button>
 <button data-page="tasks"><span class="ico">▤</span>Tasks</button>
 <button data-page="habits"><span class="ico">✳</span>Habits</button>
 <button data-page="tools"><span class="ico">◷</span>Tools</button>
@@ -113,7 +129,7 @@ function toast(s){let t=$('#toast');t.textContent=s;t.classList.add('show');setT
 function daySessions(day){return db.sessions.filter(s=>s.day===day)}
 function dayMs(day){return daySessions(day).reduce((a,s)=>a+s.duration,0)}
 function weekDays(){let arr=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);arr.push(fmtDate(d))}return arr}
-function setPage(name){$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='tasks')renderTasks();if(name==='habits')renderHabits();if(name==='focus')renderDashboard()}
+function setPage(name){$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='tasks')renderTasks();if(name==='habits')renderHabits();if(name==='focus')renderDashboard();if(name==='graph'){renderDashboard();renderCalendar()}}
 $$('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 function renderDashboard(){
 let t=today(),todayms=dayMs(t),week=weekDays().reduce((a,d)=>a+dayMs(d),0),all=db.sessions.reduce((a,s)=>a+s.duration,0);
@@ -151,8 +167,11 @@ function stopFocus(){if(!focusStart)return;let duration=Date.now()-focusStart,t=
 function beep(freq=660,dur=.1){try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);o.onended=()=>c.close()}catch(e){}}
 function toneSequence(){beep(620,.12);setTimeout(()=>beep(820,.12),220);setTimeout(()=>beep(1040,.18),440)}
 async function toggleGuard(){if(guard){disableGuard();return}if(!focusTaskId){toast('Choose a task before enabling Focus Guard');return}if(!('DeviceOrientationEvent'in window)){toast('This browser does not support orientation sensing');return}try{if(typeof DeviceOrientationEvent.requestPermission==='function'){let p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){toast('Motion permission was not granted');return}}}catch(e){toast('Could not access motion sensor');return}guard=true;guardState='countdown';$('#guardBtn').textContent='Disable Focus Guard';let n=5;toast('FOCUS GUARD · PLACE YOUR PHONE FACE DOWN');toneSequence();guardTimeout=setInterval(()=>{n--;if(n>0){beep(520,.08);toast('PLACE PHONE FACE DOWN · '+n)}else{clearInterval(guardTimeout);guardState='waiting';beep(360,.25);toast('TIMEOUT · SETUP FAILED');guard=false;$('#guardBtn').textContent='Enable Focus Guard';renderFocusUI()}},1000);orientationHandler=e=>orientationChanged(e);window.addEventListener('deviceorientation',orientationHandler,true)}
-function orientationChanged(e){if(!guard||e.beta==null||e.gamma==null)return;let faceDown=Math.abs(e.beta)>145&&Math.abs(e.gamma)<55;if(guardState==='countdown'&&faceDown){clearInterval(guardTimeout);guardState='waiting'}if(guardState==='waiting'&&faceDown){clearTimeout(guardTimer);guardTimer=setTimeout(()=>{if(!guard)return;guardState='active';toneSequence();startFocus();toast('READY · YOUR TASK HAS STARTED')},650)}else if(guardState==='active'&&!faceDown){clearTimeout(guardTimer);disableGuard(false);if(focusStart)stopFocus();toast('PHONE LIFTED · SESSION ENDED')}}
-function disableGuard(show=true){guard=false;guardState='off';clearInterval(guardTimeout);clearTimeout(guardTimer);if(orientationHandler)window.removeEventListener('deviceorientation',orientationHandler,true);orientationHandler=null;$('#guardBtn').textContent='Enable Focus Guard';if(show)toast('Focus Guard disabled')}
+let focusWarningTimer=null;
+function showFocusWarning(){let el=$('#focusWarning');if(!el)return;el.hidden=false;clearTimeout(focusWarningTimer);focusWarningTimer=setTimeout(()=>{el.hidden=true},4500)}
+function hideFocusWarning(){let el=$('#focusWarning');if(el)el.hidden=true;clearTimeout(focusWarningTimer)}
+function orientationChanged(e){if(!guard||e.beta==null||e.gamma==null)return;let faceDown=Math.abs(e.beta)>145&&Math.abs(e.gamma)<55;if(guardState==='countdown'&&faceDown){clearInterval(guardTimeout);guardState='waiting'}if(guardState==='waiting'&&faceDown){clearTimeout(guardTimer);guardTimer=setTimeout(()=>{if(!guard)return;guardState='active';toneSequence();startFocus();toast('READY · YOUR TASK HAS STARTED')},650)}else if(guardState==='active'&&!faceDown){clearTimeout(guardTimer);if($('#focusWarning').hidden){showFocusWarning();toast('FOCUS WARNING · SESSION STILL RUNNING')}}else if(guardState==='active'&&faceDown){hideFocusWarning()}}
+function disableGuard(show=true){guard=false;guardState='off';hideFocusWarning();clearInterval(guardTimeout);clearTimeout(guardTimer);if(orientationHandler)window.removeEventListener('deviceorientation',orientationHandler,true);orientationHandler=null;$('#guardBtn').textContent='Enable Focus Guard';if(show)toast('Focus Guard disabled')}
 function openHabit(id=null){let h=db.habits.find(x=>x.id===id)||{};openModal(id?'Edit habit':'Create habit',`<label class="field"><span>Habit name</span><input id="hName" maxlength="55" placeholder="e.g. Read a book" value="${esc(h.name||'')}"></label><div class="rowfields"><label class="field"><span>Icon (emoji)</span><input id="hIcon" maxlength="6" value="${esc(h.icon||'📖')}"></label><label class="field"><span>Daily goal quantity</span><input id="hGoal" type="number" min="1" max="999" value="${h.goal||1}"></label></div><label class="field"><span>Quantity unit</span><input id="hUnit" placeholder="pages, glasses, reps..." value="${esc(h.unit||'times')}"></label><div class="rowfields"><label class="field"><span>Reminder time</span><input id="hReminder" type="time" value="${esc(h.reminder||'')}"></label><label class="field"><span>Reminder message</span><input id="hReminderText" placeholder="Keep your promise" value="${esc(h.reminderText||'')}"></label></div><div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveHabit('${id||''}')">Save habit</button></div>`)}
 function saveHabit(id){let name=$('#hName').value.trim();if(!name){toast('Name your habit first');return}let old=db.habits.find(x=>x.id===id),obj={id:id||uid(),name,icon:$('#hIcon').value||'✳',goal:Math.max(1,+$('#hGoal').value||1),unit:$('#hUnit').value.trim()||'times',reminder:$('#hReminder').value,reminderText:$('#hReminderText').value.trim(),history:old?.history||{}};if(old)Object.assign(old,obj);else db.habits.push(obj);save();closeModal();renderHabits();scheduleHabitReminder(obj);toast('Habit saved')}
 function scheduleHabitReminder(h){if(!h.reminder||!('Notification'in window)||Notification.permission!=='granted')return;let [hh,mm]=h.reminder.split(':').map(Number),now=new Date(),when=new Date();when.setHours(hh,mm,0,0);if(when<=now)when.setDate(when.getDate()+1);setTimeout(()=>new Notification(h.name,{body:h.reminderText||'A small step counts. Log your progress.',tag:'habit-'+h.id}),when-now)}
@@ -197,6 +216,8 @@ function extraNewQuote(){let q=EXTRA_QUOTES[Math.floor(Math.random()*EXTRA_QUOTE
 function extraDeleteTask(id){if(!confirm('Delete this task?'))return;db.tasks=db.tasks.filter(t=>t.id!==id);save();renderTasks();renderDashboard();toast('Task deleted')}
 function extraLoadCustomSound(e){let f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>2500000){toast('Choose an audio file smaller than 2.5 MB');e.target.value='';return}let r=new FileReader();r.onload=()=>{db.customSound=r.result;db.customSoundName=f.name;save();$('#extraCustomSoundLabel').textContent='Selected: '+f.name;toast('Custom ringtone saved')};r.readAsDataURL(f)}
 function extraPlayCustom(){if(!db.customSound)return false;try{let au=new Audio(db.customSound);au.play().catch(()=>{});return true}catch(e){return false}}
+function toggleToolsMenu(){let menu=$('#toolsQuickMenu'),btn=$('#toolsMoreToggle');let open=menu.hidden;menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'×':'•••'}
+function jumpToTool(id){let el=document.getElementById(id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});$('#toolsQuickMenu').hidden=true;$('#toolsMoreToggle').textContent='•••';$('#toolsMoreToggle').setAttribute('aria-expanded','false')}}
 function extraInit(){extraRenderSW();extraRenderPomo();extraRenderHistory();extraRenderFolders();$('#extraSound').value=db.sound||'chime';if(db.customSoundName)$('#extraCustomSoundLabel').textContent='Selected: '+db.customSoundName;extraNewQuote();}
 
 extraInit();
