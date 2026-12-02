@@ -215,11 +215,41 @@
     }
   </style>
 </head>
-<body class="select-none">
+<body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-5 select-none">
 
-  <!-- Full-screen app surface -->
+  <!-- Minimal Desktop Shell Controls -->
+  <div class="desktop-frame-controls mb-3.5 flex items-center gap-4 bg-[#121215]/90 border border-[#232329] px-4 py-1.5 rounded-full backdrop-blur-md z-30 text-xs text-zinc-400">
+    <span class="flex items-center gap-2 font-medium text-zinc-300">
+      <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
+      Pixel 7 Web APK
+    </span>
+    <span class="text-zinc-700">|</span>
+    <button onclick="toggleDeviceFrame()" class="hover:text-white transition flex items-center gap-1.5">
+      <i class="fa-solid fa-expand text-[11px]"></i>
+      <span id="frameToggleLabel">Fullscreen</span>
+    </button>
+    <span class="text-zinc-700">|</span>
+    <button onclick="openModal('pwaModal')" class="text-[#EF4444] hover:text-red-400 font-medium transition flex items-center gap-1.5">
+      <i class="fa-solid fa-download text-[11px]"></i> Install App
+    </button>
+  </div>
+
+  <!-- GOOGLE PIXEL 7 FRAME -->
   <div id="pixelChassis" class="pixel7-chassis frameless">
     <div class="pixel7-screen dot-canvas">
+
+      <!-- Clean Pixel 7 Status Bar -->
+      <div class="w-full px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-medium text-zinc-400 shrink-0">
+        <span id="statusClock" class="font-mono text-zinc-200">01:35</span>
+        <div class="pixel-camera-cutout w-3.5 h-3.5 rounded-full bg-black border border-zinc-800 flex items-center justify-center">
+          <div class="w-1.5 h-1.5 rounded-full bg-zinc-900"></div>
+        </div>
+        <div class="flex items-center gap-2 text-[10px]">
+          <span class="text-[#EF4444] font-semibold">5G</span>
+          <i class="fa-solid fa-wifi"></i>
+          <i class="fa-solid fa-battery-three-quarters text-zinc-200"></i>
+        </div>
+      </div>
 
       <!-- CLEAN TOP HEADER (Airy, Single-Row Navigation) -->
       <header class="px-5 py-3 flex items-center justify-between shrink-0">
@@ -441,8 +471,8 @@
               <button onclick="startOrPauseStopwatch()" id="swStartPauseBtn" class="flex-1 py-3 rounded-2xl bg-[#EF4444] hover:bg-red-500 text-white font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-95">
                 <i class="fa-solid fa-play"></i> Start
               </button>
-              <button onclick="stopAndSaveStopwatchTask()" id="swStopSaveBtn" class="flex-1 py-3 rounded-2xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-95">
-                <i class="fa-solid fa-check"></i> Stop & Save Task
+              <button onclick="stopAndSaveStopwatchTask()" id="swStopSaveBtn" aria-label="Stop and save task" class="flex-[1.15] min-w-0 px-2 py-3 rounded-2xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-[11px] whitespace-nowrap flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-check shrink-0"></i><span>Stop &amp; Save</span>
               </button>
               <button onclick="resetStopwatch()" title="Reset" class="w-11 h-11 rounded-2xl bg-[#18181C] border border-[#27272A] hover:border-zinc-500 text-zinc-400 hover:text-white flex items-center justify-center transition">
                 <i class="fa-solid fa-rotate-left text-xs"></i>
@@ -1876,8 +1906,29 @@
        ========================================================================== */
     let swRunning = false;
     let swElapsedMs = 0;
-    let swLastTick = 0;
+    let swStartedAt = null;
     let swRafId = null;
+    let swReminderStage = 0;
+    let swLastStatusNoticeAt = 0;
+    let swNotifyInterval = null;
+    const SW_RUNTIME_KEY = 'nothingTaskStopwatchRuntimeV2';
+    const SW_REMINDER_MARKS = [15000, 50000, 90000];
+
+    function getStopwatchElapsed() {
+      return swElapsedMs + (swRunning && swStartedAt ? Math.max(0, Date.now() - swStartedAt) : 0);
+    }
+
+    function persistStopwatchRuntime() {
+      try {
+        localStorage.setItem(SW_RUNTIME_KEY, JSON.stringify({
+          running: swRunning, elapsedMs: swElapsedMs, startedAt: swStartedAt,
+          taskName: document.getElementById('swTaskName')?.value || '',
+          folderId: document.getElementById('swFolderSelect')?.value || '',
+          tags: document.getElementById('swExtraTags')?.value || '',
+          reminderStage: swReminderStage, lastStatusNoticeAt: swLastStatusNoticeAt
+        }));
+      } catch (_) {}
+    }
 
     function formatStopwatch(ms) {
       const totalSeconds = Math.floor(ms / 1000);
@@ -1892,107 +1943,221 @@
       };
     }
 
+    function paintStopwatch() {
+      const fmt = formatStopwatch(getStopwatchElapsed());
+      const display = document.getElementById('stopwatchDisplay');
+      const msDisplay = document.getElementById('stopwatchMsDisplay');
+      if (display) display.textContent = fmt.hms;
+      if (msDisplay) msDisplay.textContent = fmt.cs;
+    }
+
     function updateStopwatchLoop() {
       if (!swRunning) return;
-      const now = performance.now();
-      swElapsedMs += (now - swLastTick);
-      swLastTick = now;
-
-      const fmt = formatStopwatch(swElapsedMs);
-      document.getElementById('stopwatchDisplay').textContent = fmt.hms;
-      document.getElementById('stopwatchMsDisplay').textContent = fmt.cs;
-
+      paintStopwatch();
       swRafId = requestAnimationFrame(updateStopwatchLoop);
     }
 
-    function startOrPauseStopwatch() {
+    async function showStopwatchNotification(title, body, tag = 'nothing-task-stopwatch-status') {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      const options = {
+        body, icon: './icons/icon-192.png', badge: './icons/icon-192.png',
+        tag, renotify: false, timestamp: Date.now(), data: { url: './index.html' }
+      };
+      try {
+        if ('serviceWorker' in navigator && window.isSecureContext) {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.showNotification(title, options);
+        } else {
+          new Notification(title, options);
+        }
+        return true;
+      } catch (_) {
+        try { new Notification(title, options); return true; } catch (__) { return false; }
+      }
+    }
+
+    function currentStopwatchTaskName() {
+      return document.getElementById('swTaskName').value.trim() || 'Your current task';
+    }
+
+    function checkStopwatchNudges() {
+      if (!swRunning) return;
+      const elapsed = getStopwatchElapsed();
+      let latestDueStage = swReminderStage;
+      while (latestDueStage < SW_REMINDER_MARKS.length && elapsed >= SW_REMINDER_MARKS[latestDueStage]) latestDueStage++;
+      if (latestDueStage > swReminderStage) {
+        swReminderStage = latestDueStage;
+        const messages = [
+          ['Stay on track.', 'You started “{task}”. Keep your promise to yourself—close distractions and give it your attention.'],
+          ['Don’t drift now.', '“{task}” is still running. Instagram can wait; the goal you chose deserves your focus.'],
+          ['Final focus check.', 'You have invested time in “{task}”. Protect that effort and finish the next small step.']
+        ];
+        const [title, body] = messages[swReminderStage - 1];
+        showStopwatchNotification(title, body.replace('{task}', currentStopwatchTaskName()), 'nothing-task-stopwatch-nudge');
+        try { playRingtoneSound(); } catch (_) {}
+        persistStopwatchRuntime();
+      }
+      if (elapsed - swLastStatusNoticeAt >= 30000) {
+        swLastStatusNoticeAt = elapsed;
+        const fmt = formatStopwatch(elapsed);
+        showStopwatchNotification(`Task running • ${fmt.hms}`,
+          `${currentStopwatchTaskName()} — elapsed time ${fmt.hms}`,
+          'nothing-task-stopwatch-status');
+        persistStopwatchRuntime();
+      }
+    }
+
+    function startStopwatchNotificationChecks() {
+      if (swNotifyInterval) clearInterval(swNotifyInterval);
+      swNotifyInterval = setInterval(checkStopwatchNudges, 1000);
+    }
+
+    function stopStopwatchNotificationChecks() {
+      if (swNotifyInterval) clearInterval(swNotifyInterval);
+      swNotifyInterval = null;
+    }
+
+    function updateStopwatchButtonState() {
       const btn = document.getElementById('swStartPauseBtn');
       const dot = document.getElementById('swLiveIndicator');
-
-      if (!swRunning) {
-        swRunning = true;
-        swLastTick = performance.now();
+      if (swRunning) {
         btn.innerHTML = `<i class="fa-solid fa-pause"></i> Pause`;
         dot.classList.remove('bg-zinc-700');
         dot.classList.add('bg-[#EF4444]', 'animate-ping');
-        swRafId = requestAnimationFrame(updateStopwatchLoop);
       } else {
-        swRunning = false;
-        if (swRafId) cancelAnimationFrame(swRafId);
-        btn.innerHTML = `<i class="fa-solid fa-play"></i> Resume`;
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> ${getStopwatchElapsed() > 0 ? 'Resume' : 'Start'}`;
         dot.classList.add('bg-zinc-700');
         dot.classList.remove('bg-[#EF4444]', 'animate-ping');
       }
     }
 
-    function stopAndSaveStopwatchTask() {
-      if (swRunning) {
+    function startOrPauseStopwatch() {
+      if (!swRunning) {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().then(() => {
+            if (swRunning) showStopwatchNotification('Stopwatch started',
+              `${currentStopwatchTaskName()} — stopwatch is active.`,
+              'nothing-task-stopwatch-status');
+          }).catch(() => {});
+        }
+        swRunning = true;
+        swStartedAt = Date.now();
+        updateStopwatchButtonState();
+        paintStopwatch();
+        persistStopwatchRuntime();
+        startStopwatchNotificationChecks();
+        if ('Notification' in window && Notification.permission === 'granted') {
+          showStopwatchNotification('Stopwatch started',
+            `${currentStopwatchTaskName()} — elapsed time 00:00:00`,
+            'nothing-task-stopwatch-status');
+        }
+        swRafId = requestAnimationFrame(updateStopwatchLoop);
+      } else {
+        swElapsedMs = getStopwatchElapsed();
         swRunning = false;
+        swStartedAt = null;
         if (swRafId) cancelAnimationFrame(swRafId);
+        stopStopwatchNotificationChecks();
+        persistStopwatchRuntime();
+        updateStopwatchButtonState();
+        paintStopwatch();
       }
+    }
+
+    function stopAndSaveStopwatchTask() {
+      const elapsedMs = getStopwatchElapsed();
+      if (elapsedMs < 200) { showToast("Start the stopwatch before saving"); return; }
+      swElapsedMs = elapsedMs;
+      swRunning = false;
+      swStartedAt = null;
+      if (swRafId) cancelAnimationFrame(swRafId);
+      stopStopwatchNotificationChecks();
 
       const nameInput = document.getElementById('swTaskName');
       const rawName = nameInput.value.trim();
       const taskTitle = rawName || `Timed Task (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
-
-      if (swElapsedMs < 200) {
-        showToast("Start the stopwatch before saving");
-        return;
-      }
-
       const fmt = formatStopwatch(swElapsedMs);
       const folderId = document.getElementById('swFolderSelect').value || appState.folders[0]?.id || 'work';
       const extraTags = document.getElementById('swExtraTags').value;
       const tags = extractHashtags(taskTitle, `${extraTags} #stopwatch`);
 
       appState.tasks.unshift({
-        id: 'sw_t_' + Date.now(),
-        folderId,
-        title: taskTitle,
+        id: 'sw_t_' + Date.now(), folderId, title: taskTitle,
         description: `Completed using Stopwatch in ${fmt.human}.`,
-        completed: true,
-        tags,
-        remindDate: '',
-        remindTime: '',
-        notified: true,
-        durationStr: fmt.human,
-        createdAt: Date.now()
+        completed: true, tags, remindDate: '', remindTime: '',
+        notified: true, durationStr: fmt.human, createdAt: Date.now()
       });
-
       appState.stopwatchHistory.unshift({
-        id: 'swh_' + Date.now(),
-        title: taskTitle,
-        duration: fmt.human,
+        id: 'swh_' + Date.now(), title: taskTitle, duration: fmt.human,
         savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
-
       saveState();
-
+      try { localStorage.removeItem(SW_RUNTIME_KEY); } catch (_) {}
       swElapsedMs = 0;
+      swReminderStage = 0;
+      swLastStatusNoticeAt = 0;
       nameInput.value = '';
       document.getElementById('swExtraTags').value = '';
-      document.getElementById('stopwatchDisplay').textContent = '00:00:00';
-      document.getElementById('stopwatchMsDisplay').textContent = '.00 sec';
-      document.getElementById('swStartPauseBtn').innerHTML = `<i class="fa-solid fa-play"></i> Start`;
-      const dot = document.getElementById('swLiveIndicator');
-      dot.classList.add('bg-zinc-700');
-      dot.classList.remove('bg-[#EF4444]', 'animate-ping');
-
+      paintStopwatch();
+      updateStopwatchButtonState();
       renderAll();
       showToast(`Saved "${taskTitle}" (${fmt.human})`);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(async reg => {
+          const statusNotices = await reg.getNotifications({ tag: 'nothing-task-stopwatch-status' });
+          const nudgeNotices = await reg.getNotifications({ tag: 'nothing-task-stopwatch-nudge' });
+          [...statusNotices, ...nudgeNotices].forEach(n => n.close());
+        }).catch(() => {});
+      }
     }
 
     function resetStopwatch() {
-      swRunning = false;
+      swRunning = false; swStartedAt = null; swElapsedMs = 0;
+      swReminderStage = 0; swLastStatusNoticeAt = 0;
       if (swRafId) cancelAnimationFrame(swRafId);
-      swElapsedMs = 0;
-      document.getElementById('stopwatchDisplay').textContent = '00:00:00';
-      document.getElementById('stopwatchMsDisplay').textContent = '.00 sec';
-      document.getElementById('swStartPauseBtn').innerHTML = `<i class="fa-solid fa-play"></i> Start`;
-      const dot = document.getElementById('swLiveIndicator');
-      dot.classList.add('bg-zinc-700');
-      dot.classList.remove('bg-[#EF4444]', 'animate-ping');
+      stopStopwatchNotificationChecks();
+      try { localStorage.removeItem(SW_RUNTIME_KEY); } catch (_) {}
+      paintStopwatch();
+      updateStopwatchButtonState();
     }
+
+    function restoreStopwatchRuntime() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SW_RUNTIME_KEY) || 'null');
+        if (!saved) return;
+        swElapsedMs = Number(saved.elapsedMs) || 0;
+        swReminderStage = Number(saved.reminderStage) || 0;
+        swLastStatusNoticeAt = Number(saved.lastStatusNoticeAt) || 0;
+        if (saved.taskName) document.getElementById('swTaskName').value = saved.taskName;
+        if (saved.tags) document.getElementById('swExtraTags').value = saved.tags;
+        if (saved.folderId) document.getElementById('swFolderSelect').value = saved.folderId;
+        if (saved.running && saved.startedAt) {
+          swRunning = true; swStartedAt = Number(saved.startedAt);
+          updateStopwatchButtonState(); paintStopwatch();
+          startStopwatchNotificationChecks();
+          swRafId = requestAnimationFrame(updateStopwatchLoop);
+          checkStopwatchNudges();
+        } else {
+          updateStopwatchButtonState(); paintStopwatch();
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!swRunning) return;
+      persistStopwatchRuntime();
+      if (document.visibilityState === 'hidden') {
+        const fmt = formatStopwatch(getStopwatchElapsed());
+        showStopwatchNotification(`Task running • ${fmt.hms}`,
+          `${currentStopwatchTaskName()} — elapsed time ${fmt.hms}. Stay with your goal.`,
+          'nothing-task-stopwatch-status');
+      } else {
+        paintStopwatch(); checkStopwatchNudges();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (swRunning) { paintStopwatch(); checkStopwatchNudges(); }
+    });
 
     function renderStopwatchHistory() {
       const list = document.getElementById('stopwatchHistoryList');
@@ -2081,6 +2246,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadFreshQuote(false);
       renderAll();
+      restoreStopwatchRuntime();
     });
 
     // Offline app shell + notification click handling. The service worker is
