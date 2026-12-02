@@ -2,1340 +2,216 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daylog</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Dotday — Focus & Tasks</title>
 <style>
-  :root{
-    --white:#ffffff;
-    --ink:#111111;
-    --muted:#8c8c8c;
-    --line:#e7e7e7;
-    --line-soft:#f2f2f2;
-    --accent:#e0322c;
-    --accent-soft:#fdeceb;
-    --radius:3px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--white);
-    color:var(--ink);
-    font-family:'Poppins', sans-serif;
-    font-weight:400;
-    min-height:100vh;
-    -webkit-font-smoothing:antialiased;
-  }
-  .num{ font-variant-numeric: tabular-nums; }
+:root{--bg:#f6f6f3;--paper:#fff;--ink:#292b2b;--muted:#858987;--line:#eceeeb;--red:#e45b5b;--red2:#fff0ef;--green:#4d9a77;--shadow:0 20px 60px #252a2417}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#efefeb,#fafaf8 50%,#f2efed);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:24px}
+.phone{width:min(100%,430px);height:min(900px,calc(100vh - 48px));min-height:650px;background:var(--bg);border:8px solid #d9d9d5;border-radius:42px;box-shadow:0 28px 90px #171a1726;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:25px;display:flex;justify-content:space-between;align-items:center;padding:4px 22px 0;font-size:11px;font-weight:700;color:#646a66;flex-shrink:0}
+.topbar{padding:12px 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:850;font-size:19px;letter-spacing:-.7px}.logo{width:29px;height:29px;border-radius:10px;background:var(--red);color:white;display:grid;place-items:center;font-size:16px;box-shadow:0 4px 10px #e45b5b45}
+.iconbtn{border:1px solid var(--line);background:white;border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:#606663;font-size:16px;cursor:pointer}
+.quote{margin:4px 16px 13px;padding:12px 14px;background:#fff;border:1px solid #f0e5e3;border-radius:16px;position:relative;overflow:hidden}
+.quote:after{content:"";position:absolute;right:-7px;top:-12px;width:68px;height:68px;border:2px dotted #edb0ab;border-radius:50%}
+.quote small{color:var(--red);font-size:9px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}.quote p{font-size:12px;line-height:1.45;margin:5px 25px 0 0;color:#555c58;font-weight:600}
+.content{flex:1;overflow:auto;padding:0 16px 90px;scrollbar-width:thin}
+.greeting{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 2px 13px}.greeting h1{font-size:22px;letter-spacing:-.8px;margin:0}.greeting p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.datepill{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:10px;font-weight:750}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:11px 10px}.stat b{display:block;font-size:19px;letter-spacing:-.5px}.stat span{font-size:9px;color:var(--muted);font-weight:700}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 9px}.sectionhead h2{font-size:13px;margin:0;letter-spacing:-.2px}.subtle{font-size:10px;color:var(--muted)}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:13px;margin-bottom:10px}
+.quick{display:flex;gap:8px}.quick input{flex:1;min-width:0;border:1px solid var(--line);background:#fafaf9;border-radius:12px;padding:11px;font:inherit;font-size:12px;outline:none}.primary{border:0;background:var(--red);color:white;border-radius:12px;padding:0 14px;font-weight:750;font-size:12px;cursor:pointer;box-shadow:0 5px 12px #e45b5b26}.soft{border:1px solid #f1d8d5;background:var(--red2);color:#c64e4e;border-radius:11px;padding:8px 11px;font-size:10px;font-weight:750;cursor:pointer}
+.task{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid #f1f2ef}.task:last-child{border-bottom:0}.check{appearance:none;width:18px;height:18px;border:1.5px solid #d6d9d5;border-radius:6px;margin:1px 0 0;flex-shrink:0;cursor:pointer;position:relative}.check:checked{background:var(--green);border-color:var(--green)}.check:checked:after{content:"✓";position:absolute;color:#fff;font-size:12px;left:3px;top:-1px;font-weight:800}
+.taskmain{flex:1;min-width:0}.tasktitle{font-size:12px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}.done .tasktitle{text-decoration:line-through;color:#a1a6a1}.taskmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.chip{font-size:9px;color:#777e79;background:#f3f4f1;border-radius:6px;padding:3px 6px}.chip.red{color:#c44e4e;background:#fff0ef}.taskactions{display:flex;gap:4px}.mini{border:0;background:transparent;color:#929894;padding:3px 5px;cursor:pointer;font-size:13px}
+.nav{position:absolute;bottom:0;left:0;right:0;height:69px;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 8px 10px;z-index:5}.nav button{border:0;background:none;color:#9a9f9b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;font-weight:700;cursor:pointer;border-radius:12px}.nav button .ni{font-size:17px}.nav button.active{color:var(--red);background:#fff4f2}
+.page{display:none}.page.active{display:block}
+.folderrow{display:flex;align-items:center;justify-content:space-between;padding:11px 3px;border-bottom:1px solid #f0f1ee}.folderrow:last-child{border:0}.foldername{font-size:12px;font-weight:750}.foldercount{font-size:10px;color:var(--muted)}
+.taglist{display:flex;flex-wrap:wrap;gap:7px}.tagbutton{border:1px solid #f0d9d6;background:#fff7f6;color:#bd5550;border-radius:20px;padding:7px 10px;font-size:10px;cursor:pointer}
+.calendarhead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}.calendarhead strong{font-size:14px}.calendargrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.weekday{text-align:center;color:#9a9f9b;font-size:9px;padding:5px 0}.day{height:43px;border:1px solid transparent;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;cursor:pointer}.day.muted{color:#c4c8c3;background:#fafaf8}.day.selected{background:var(--red2);border-color:#f2b8b2;color:#c54c4c;font-weight:800}.dot{width:4px;height:4px;border-radius:50%;background:var(--red)}
+.timerdisplay{text-align:center;padding:23px 10px 16px}.timerlabel{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.4px;text-transform:uppercase}.time{font-size:55px;font-weight:800;letter-spacing:-3px;margin:7px 0 3px;font-variant-numeric:tabular-nums}.timerhint{font-size:10px;color:var(--muted)}
+.timercontrols{display:flex;justify-content:center;gap:9px;margin:8px 0 15px}.timercontrols button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 17px;font-weight:750;font-size:11px;cursor:pointer}.timercontrols .primary{background:var(--red);color:white;border:0}
+.focus{border:1px dashed #e8b3ae;background:#fff7f5;border-radius:16px;padding:13px;margin:10px 0}.focus h3{font-size:12px;margin:0 0 5px}.focus p{font-size:10px;line-height:1.5;color:#777;margin:0 0 9px}
+.focus-alert{animation:flash .45s infinite alternate!important;background:#ff3333!important;color:#fff!important}@keyframes flash{from{box-shadow:0 0 0 #ff000000}to{box-shadow:0 0 28px #ff0000aa}}
+.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:10px;color:#727975;font-weight:750}.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:12px;background:#fcfcfb;outline:none;width:100%}.field textarea{min-height:68px;resize:vertical}
+.modalback{position:absolute;inset:0;background:#24272470;z-index:10;display:none;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{width:100%;max-height:88%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:19px 19px 30px;box-shadow:0 -10px 50px #0002}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modalhead h2{font-size:16px;margin:0}.close{border:0;background:#f3f4f1;border-radius:9px;width:29px;height:29px;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{width:100%;padding:12px;margin-top:8px}
+.empty{text-align:center;color:#9ba19c;padding:20px 8px;font-size:11px}.smallnote{font-size:9px;color:#9a9f9b;line-height:1.5}
+@media(max-width:500px){body{padding:0;background:var(--bg)}.phone{width:100%;height:100dvh;min-height:600px;border:0;border-radius:0;box-shadow:none}.status{padding-top:max(4px,env(safe-area-inset-top))}.nav{padding-bottom:max(10px,env(safe-area-inset-bottom));height:calc(69px + env(safe-area-inset-bottom))}.content{padding-bottom:105px}}
 
-  .app{
-    max-width:1200px;
-    margin:0 auto;
-    padding:32px 24px 80px;
-  }
+/* NOTHING-INSPIRED MONOCHROME + RED / PIXEL 7 CANVAS */
+:root{--bg:#090909;--paper:#111;--ink:#f4f4f2;--muted:#929292;--line:#292929;--red:#ff3434;--red2:#251010;--green:#ff3434;--shadow:none;color-scheme:dark}
+html,body{width:100%;height:100%;min-height:100%;background:#090909;color:var(--ink)}
+body{padding:0;display:flex;align-items:center;justify-content:center;background:#090909}
+.phone{width:min(412px,100vw);height:min(915px,100dvh);min-height:0;background:var(--bg);border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.status{color:#c8c8c8;background:#090909}
+.topbar{background:#090909}
+.brand{color:#f5f5f5;letter-spacing:-.8px}.logo{background:#ff3434;color:#090909;box-shadow:none;border-radius:50%;font-weight:950}
+.iconbtn{background:#111;border:1px solid #303030;color:#eee}
+.quote{background:#101010;border:1px solid #292929;border-radius:12px;margin:4px 14px 13px}
+.quote:after{border:2px dotted #ff3434;opacity:.75}
+.quote small{color:#ff4545}.quote p{color:#e2e2e2}
+.content{background:#090909;scrollbar-color:#383838 #090909}
+.greeting h1{color:#fff}.greeting p,.subtle,.timerhint,.smallnote{color:#969696}
+.datepill,.stat,.card{background:#111;border:1px solid #292929;color:#f4f4f4;border-radius:12px}
+.stat b{color:#fff}.stat span{color:#999}
+.sectionhead h2{color:#f5f5f5}
+.quick input,.field input,.field select,.field textarea{background:#0b0b0b;border:1px solid #333;color:#fff;border-radius:9px}
+.quick input::placeholder,.field input::placeholder,.field textarea::placeholder{color:#777}
+.primary{background:#ff3434;color:#fff;box-shadow:none;border-radius:8px}
+.soft{background:#1b1010;border:1px solid #662222;color:#ff5b5b;border-radius:8px}
+.task{border-bottom:1px solid #292929}.tasktitle{color:#f2f2f2}.done .tasktitle{color:#777}
+.check{background:#0b0b0b;border-color:#696969;border-radius:4px}.check:checked{background:#ff3434;border-color:#ff3434}
+.chip{background:#202020;color:#bcbcbc;border-radius:4px}.chip.red{background:#2a1010;color:#ff7777}
+.mini{color:#aaa}.nav{background:#090909ed;border-top:1px solid #292929;backdrop-filter:blur(14px)}
+.nav button{color:#777}.nav button.active{color:#ff4545;background:#211010}.nav button .ni{font-size:18px}
+.folderrow{border-bottom:1px solid #292929}.foldername{color:#eee}.foldercount{color:#999}
+.tagbutton{background:#1b1010;border:1px solid #652222;color:#ff6666;border-radius:5px}
+.weekday{color:#888}.day{background:#111;color:#eee;border-radius:7px}.day.muted{background:#0c0c0c;color:#555}.day.selected{background:#2a1010;border-color:#ff3434;color:#ff6a6a}.dot{background:#ff3434}
+.timercontrols button{background:#151515;border:1px solid #333;color:#eee;border-radius:8px}.timercontrols .primary{background:#ff3434;color:#fff;border:0}
+.timerdisplay .time{color:#fff}.timerlabel{color:#ff5555}
+.focus{background:#180d0d;border:1px dotted #ff3434;border-radius:10px}.focus p{color:#aaa}.focus h3{color:#fff}
+.modalback{background:#000b}.modal{background:#111;border:1px solid #333;border-bottom:0;border-radius:18px 18px 0 0;color:#fff}.modalhead h2{color:#fff}.close{background:#222;color:#fff}
+.field label{color:#bbb}.empty{color:#777}
+/* subtle Nothing-style dot matrix detail */
+.quote small:before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;border-radius:50%;background:#ff3434;box-shadow:9px 0 #ff3434,18px 0 #ff3434;opacity:.8}
+@media(max-width:500px){body{padding:0;background:#090909}.phone{width:100vw;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}.status{padding-top:max(4px,env(safe-area-inset-top))}.nav{padding-bottom:max(10px,env(safe-area-inset-bottom));height:calc(69px + env(safe-area-inset-bottom))}.content{padding-bottom:105px}}
 
-  header.top{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    flex-wrap:wrap;
-    gap:16px;
-    border-bottom:1px solid var(--line);
-    padding-bottom:20px;
-    margin-bottom:28px;
-  }
-  header.top .brand-eyebrow{
-    font-size:11px;
-    letter-spacing:0.16em;
-    text-transform:uppercase;
-    color:var(--accent);
-    margin:0 0 6px;
-    font-weight:600;
-  }
-  header.top h1{
-    font-size:32px;
-    font-weight:700;
-    margin:0;
-    letter-spacing:-0.01em;
-  }
-  header.top .top-right{
-    display:flex;
-    align-items:center;
-    gap:14px;
-  }
-  .today-stamp{
-    font-size:13px;
-    color:var(--muted);
-    text-align:right;
-    line-height:1.5;
-  }
-  .today-stamp .big{
-    font-size:18px;
-    color:var(--ink);
-    font-weight:600;
-    display:block;
-  }
-  .icon-btn{
-    width:36px;height:36px;
-    border-radius:var(--radius);
-    border:1px solid var(--line);
-    background:var(--white);
-    color:var(--ink);
-    cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-    font-size:15px;
-    transition:border-color 0.15s ease, color 0.15s ease;
-    position:relative;
-  }
-  .icon-btn:hover{ border-color:var(--accent); color:var(--accent); }
-  .icon-btn.active::after{
-    content:'';
-    position:absolute;
-    top:-3px; right:-3px;
-    width:8px; height:8px;
-    border-radius:50%;
-    background:var(--accent);
-    border:1.5px solid var(--white);
-  }
-  input[type="color"].accent-swatch{
-    width:36px;height:36px;
-    border-radius:var(--radius);
-    border:1px solid var(--line);
-    padding:2px;
-    cursor:pointer;
-    background:var(--white);
-  }
-
-  .layout{
-    display:grid;
-    grid-template-columns: 360px 1fr;
-    gap:24px;
-    align-items:start;
-  }
-  @media (max-width: 840px){
-    .layout{ grid-template-columns: 1fr; }
-  }
-
-  .card{
-    background:var(--white);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:20px;
-  }
-  .card + .card{ margin-top:20px; }
-
-  .stopwatch-launch{
-    width:100%;
-    display:flex;
-    align-items:center;
-    gap:14px;
-    cursor:pointer;
-    text-align:left;
-    font-family:'Poppins', sans-serif;
-    transition:border-color 0.15s ease, background 0.15s ease;
-  }
-  .stopwatch-launch:hover{ border-color:var(--accent); background:var(--accent-soft); }
-  .stopwatch-launch .sw-launch-icon{
-    width:52px; height:52px;
-    flex-shrink:0;
-    border-radius:var(--radius);
-    background:var(--accent-soft);
-    color:var(--accent);
-    display:flex; align-items:center; justify-content:center;
-    font-size:26px;
-    transition:background 0.15s ease;
-  }
-  .stopwatch-launch .sw-launch-text{ display:flex; flex-direction:column; gap:2px; }
-  .stopwatch-launch .sw-launch-title{ font-size:17px; font-weight:700; color:var(--ink); }
-  .stopwatch-launch .sw-launch-sub{ font-size:12.5px; color:var(--muted); }
-  .stopwatch-launch.active{ border-color:var(--accent); }
-  .stopwatch-launch.active .sw-launch-icon{ background:var(--accent); color:var(--white); }
-  .stopwatch-launch.active .sw-launch-sub{ color:var(--accent); font-weight:600; }
-  .stopwatch-launch.active .sw-launch-sub::before{
-    content:'●'; margin-right:5px; font-size:8px; vertical-align:middle;
-  }
-
-  /* Calendar */
-  .cal-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:16px;
-  }
-  .cal-head .month-label{
-    font-size:16px;
-    font-weight:600;
-    letter-spacing:0.01em;
-  }
-  .cal-nav{ display:flex; gap:6px; }
-  .cal-nav button{
-    width:30px;height:30px;
-    border-radius:var(--radius);
-    border:1px solid var(--line);
-    background:var(--white);
-    color:var(--ink);
-    cursor:pointer;
-    font-size:14px;
-    display:flex;align-items:center;justify-content:center;
-    transition:border-color 0.15s ease, color 0.15s ease;
-  }
-  .cal-nav button:hover{ border-color:var(--accent); color:var(--accent); }
-
-  .weekday-row{
-    display:grid;
-    grid-template-columns:repeat(7,1fr);
-    margin-bottom:6px;
-  }
-  .weekday-row span{
-    font-size:10px;
-    color:var(--muted);
-    text-align:center;
-    letter-spacing:0.06em;
-    font-weight:600;
-  }
-  .day-grid{
-    display:grid;
-    grid-template-columns:repeat(7,1fr);
-    gap:4px;
-  }
-  .day-cell{
-    aspect-ratio:1;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    border-radius:var(--radius);
-    cursor:pointer;
-    position:relative;
-    font-size:13px;
-    color:var(--ink);
-    background:transparent;
-    border:1px solid transparent;
-    transition:background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-  .day-cell.empty{ cursor:default; }
-  .day-cell:not(.empty):hover{ background:var(--line-soft); }
-  .day-cell.today{ border-color:var(--accent); font-weight:600; }
-  .day-cell.selected{ background:var(--accent); color:var(--white); font-weight:700; border-color:var(--accent); }
-  .day-cell.selected .dot{ background:var(--white); }
-  .day-cell .dot{
-    width:4px;height:4px;border-radius:50%;
-    background:var(--accent);
-    position:absolute;
-    bottom:6px;
-  }
-
-  /* Categories manager */
-  .cat-manager{ margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
-  .cat-manager .sec-title{
-    font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;
-    font-weight:600; margin-bottom:10px;
-  }
-  .cat-list{ display:flex; flex-direction:column; gap:6px; }
-  .cat-row{
-    display:flex; align-items:center; gap:8px;
-    font-size:13px;
-  }
-  .cat-row .swatch{
-    width:12px;height:12px;border-radius:3px;flex-shrink:0;
-    border:1px solid var(--line);
-  }
-  .cat-row .name{ flex:1; }
-  .cat-row .cat-del{
-    background:none;border:none;color:var(--muted);cursor:pointer;
-    font-size:12px;padding:2px 5px;border-radius:2px;
-  }
-  .cat-row .cat-del:hover{ color:var(--accent); background:var(--accent-soft); }
-  .add-cat-row{
-    display:flex; gap:8px; margin-top:10px; align-items:center;
-  }
-  .add-cat-row input[type="text"]{
-    flex:1;
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:7px 9px;
-    font-family:'Poppins', sans-serif;
-    font-size:12.5px;
-    outline:none;
-    background:#fafafa;
-  }
-  .add-cat-row input[type="text"]:focus{ border-color:var(--accent); background:var(--white); }
-  .add-cat-row input[type="color"]{
-    width:32px;height:32px;
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:2px;
-    cursor:pointer;
-    background:var(--white);
-  }
-  .add-cat-row button{
-    border:1px solid var(--accent);
-    background:var(--white);
-    color:var(--accent);
-    border-radius:var(--radius);
-    padding:7px 12px;
-    font-size:12px;
-    font-weight:600;
-    cursor:pointer;
-    white-space:nowrap;
-  }
-  .add-cat-row button:hover{ background:var(--accent); color:var(--white); }
-
-  /* Day panel */
-  .day-panel-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    margin-bottom:16px;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-  .day-panel-head .date-title{
-    font-size:21px;
-    font-weight:700;
-  }
-  .day-panel-head .date-sub{
-    color:var(--muted);
-    font-size:13px;
-    margin-top:2px;
-  }
-  .tracked-total{ text-align:right; }
-  .tracked-total .num{ font-size:20px; color:var(--accent); font-weight:700; display:block; }
-  .tracked-total .lbl{ font-size:10px; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; }
-
-  /* category breakdown bar */
-  .breakdown{ margin-bottom:18px; }
-  .breakdown-bar{
-    display:flex;
-    height:10px;
-    border-radius:5px;
-    overflow:hidden;
-    background:var(--line-soft);
-    margin-bottom:10px;
-  }
-  .breakdown-bar .seg{ height:100%; }
-  .breakdown-legend{
-    display:flex; flex-wrap:wrap; gap:12px;
-  }
-  .breakdown-legend .bl-item{
-    display:flex; align-items:center; gap:5px;
-    font-size:11.5px; color:var(--muted);
-  }
-  .breakdown-legend .bl-dot{ width:8px;height:8px;border-radius:2px; }
-
-  .view-toggle{
-    display:flex; align-items:center; gap:8px;
-    font-size:12px; color:var(--muted);
-    margin-bottom:14px;
-    cursor:pointer;
-    user-select:none;
-  }
-  .view-toggle input{ accent-color:var(--accent); cursor:pointer; }
-
-  .day-body{
-    display:grid;
-    grid-template-columns: 50px 1fr;
-    gap:18px;
-  }
-  .day-body.no-rail{ grid-template-columns: 1fr; }
-  @media (max-width:560px){
-    .day-body{ grid-template-columns: 34px 1fr; }
-  }
-
-  .rail-wrap{ position:relative; }
-  .rail-track{
-    position:relative;
-    height:576px;
-    border-left:1px dashed var(--line);
-    margin-left:8px;
-  }
-  .rail-hour{
-    position:absolute;
-    left:-8px;
-    transform:translateY(-50%);
-    font-size:9px;
-    color:var(--muted);
-    width:34px;
-    text-align:right;
-    padding-right:6px;
-  }
-  .rail-block{
-    position:absolute;
-    left:6px;
-    right:0;
-    border-radius:2px;
-    min-height:6px;
-    opacity:0.9;
-    cursor:pointer;
-  }
-
-  .entries-col{ min-height:180px; }
-  .empty-state{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-    gap:10px;
-    padding:36px 8px;
-    color:var(--muted);
-  }
-  .empty-state .glyph{ font-size:24px; color:var(--accent); font-weight:700; }
-  .empty-state p{ margin:0; font-size:14px; max-width:340px; line-height:1.5; }
-
-  .entry{
-    display:flex;
-    gap:12px;
-    align-items:flex-start;
-    padding:12px 8px;
-    border-bottom:1px solid var(--line-soft);
-    border-radius:var(--radius);
-    cursor:pointer;
-    transition:background 0.15s ease;
-  }
-  .entry:hover{ background:#fafafa; }
-  .entry:last-child{ border-bottom:none; }
-  .entry.editing{ background:var(--accent-soft); }
-  .entry .cat-chip{ width:9px; height:9px; border-radius:2px; margin-top:5px; flex-shrink:0; }
-  .entry .body{ flex:1; min-width:0; }
-  .entry .title{ font-size:14.5px; font-weight:600; color:var(--ink); word-break:break-word; }
-  .entry .notes{ font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4; }
-  .entry .meta{
-    font-size:11.5px;
-    color:var(--muted);
-    margin-top:4px;
-    display:flex; gap:10px; flex-wrap:wrap;
-  }
-  .entry .meta .dur{ color:var(--accent); font-weight:600; }
-  .entry .del{
-    background:none; border:none; color:var(--muted); cursor:pointer;
-    font-size:14px; padding:4px 6px; border-radius:2px;
-    transition:color 0.15s ease, background 0.15s ease;
-  }
-  .entry .del:hover{ color:var(--accent); background:var(--accent-soft); }
-
-  /* Add / edit form */
-  .add-form{
-    margin-top:20px;
-    padding-top:18px;
-    border-top:1px solid var(--line);
-  }
-  .add-form .form-title{
-    font-size:12px; font-weight:600; color:var(--muted);
-    text-transform:uppercase; letter-spacing:0.06em;
-    margin-bottom:12px;
-    display:flex; justify-content:space-between; align-items:center;
-  }
-  .add-form .form-title .cancel-edit{
-    color:var(--accent); cursor:pointer; text-transform:none; font-weight:500; font-size:12px;
-  }
-  .add-form .row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
-  .field{ display:flex; flex-direction:column; gap:6px; flex:1; min-width:120px; }
-  .field label{
-    font-size:10px;
-    color:var(--muted);
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    font-weight:600;
-  }
-  .field input, .field select, .field textarea{
-    background:#fafafa;
-    border:1px solid var(--line);
-    color:var(--ink);
-    border-radius:var(--radius);
-    padding:9px 10px;
-    font-family:'Poppins', sans-serif;
-    font-size:13.5px;
-    outline:none;
-    resize:vertical;
-  }
-  .field input:focus, .field select:focus, .field textarea:focus{ border-color:var(--accent); background:var(--white); }
-  .field.grow{ flex:2.2; min-width:180px; }
-  .add-form button.submit{
-    width:100%;
-    background:var(--accent);
-    color:var(--white);
-    border:1px solid var(--accent);
-    border-radius:var(--radius);
-    padding:11px;
-    font-family:'Poppins', sans-serif;
-    font-weight:600;
-    font-size:13.5px;
-    cursor:pointer;
-    transition:opacity 0.15s ease;
-  }
-  .add-form button.submit:hover{ opacity:0.85; }
-  .add-form button.submit:active{ opacity:0.7; }
-  .form-error{ color:var(--accent); font-size:12px; margin-top:8px; }
-
-  .status-msg{
-    font-size:11px;
-    color:var(--muted);
-    text-align:center;
-    margin-top:24px;
-  }
-  .status-msg button.link{
-    background:none;border:none;color:var(--accent);cursor:pointer;
-    font-size:11px; text-decoration:underline; padding:0; font-family:'Poppins', sans-serif;
-  }
-
-  /* Stopwatch */
-  .modal-overlay{
-    position:fixed; inset:0;
-    background:rgba(17,17,17,0.45);
-    display:flex; align-items:center; justify-content:center;
-    z-index:1000; padding:20px;
-  }
-  .modal-overlay.hidden{ display:none; }
-  .modal-card{
-    background:var(--white);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:24px;
-    width:100%; max-width:380px;
-    position:relative;
-  }
-  .modal-card .modal-close{
-    position:absolute; top:14px; right:14px;
-    background:none; border:none; color:var(--muted);
-    cursor:pointer; font-size:15px; padding:4px;
-  }
-  .modal-card .modal-close:hover{ color:var(--accent); }
-  .modal-title{ font-size:18px; font-weight:700; margin-bottom:4px; }
-  .modal-sub{ font-size:12.5px; color:var(--muted); margin-bottom:20px; line-height:1.5; }
-  .sw-field{ margin-bottom:14px; }
-  .sw-display{
-    font-size:42px; font-weight:700; text-align:center;
-    margin:22px 0; letter-spacing:0.02em; color:var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .sw-display.running{ color:var(--accent); }
-  .sw-btn{
-    width:100%;
-    border-radius:var(--radius);
-    padding:12px;
-    font-family:'Poppins', sans-serif;
-    font-weight:600;
-    font-size:13.5px;
-    cursor:pointer;
-    border:1px solid var(--accent);
-    background:var(--accent);
-    color:var(--white);
-    transition:opacity 0.15s ease;
-  }
-  .sw-btn:hover{ opacity:0.85; }
-  .sw-btn:active{ opacity:0.7; }
-  .sw-btn.stop{ background:var(--ink); border-color:var(--ink); }
-  .sw-btn:disabled{ opacity:0.5; cursor:not-allowed; }
-
-  ::selection{ background:var(--accent); color:var(--white); }
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <div>
-      <p class="brand-eyebrow">— time, kept honestly —</p>
-      <h1>Daylog</h1>
-    </div>
-    <div class="top-right">
-      <div class="today-stamp"><span class="big" id="todayBig"></span><span id="todaySmall"></span></div>
-      <input type="color" class="accent-swatch" id="accentPicker" title="Choose accent color" value="#e0322c">
-      <button class="icon-btn" id="exportBtn" title="Export your log as JSON">⭳</button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <!-- Left column: calendar + categories -->
-    <div>
+<div class="phone" id="app">
+  <div class="status"><span id="clock">9:41</span><span>● ● ●　▰</span></div>
+  <header class="topbar"><div class="brand"><span class="logo">✳</span> dotday<span style="color:var(--red)">.</span></div><div style="display:flex;gap:7px"><button class="iconbtn" id="installBtn" title="Install app" style="font-size:10px;width:auto;padding:0 9px;display:none">＋ Install</button><button class="iconbtn" id="settingsBtn" title="Settings">⚙</button></div></header>
+  <div class="quote"><small>✦ A little reminder</small><p id="quoteText">Small steps every day add up to remarkable results.</p></div>
+  <main class="content">
+    <section class="page active" id="homePage">
+      <div class="greeting"><div><h1 id="greeting">Good morning ✨</h1><p>Make today count, one task at a time.</p></div><div class="datepill" id="todayLabel"></div></div>
+      <div class="stats"><div class="stat"><b id="todoCount">0</b><span>TO DO</span></div><div class="stat"><b id="doneCount">0</b><span>COMPLETED</span></div><div class="stat"><b id="focusCount">0m</b><span>FOCUS TIME</span></div></div>
+      <div class="sectionhead"><h2>Quick add</h2><span class="subtle">Get it out of your head</span></div>
+      <div class="card"><div class="quick"><input id="quickTitle" placeholder="What needs to get done?"><button class="primary" id="quickAdd">＋ Add</button></div></div>
+      <div class="sectionhead"><h2>Today's tasks</h2><button class="soft" id="openAllTasks">View all →</button></div>
+      <div class="card" id="todayTasks"></div>
+      <div class="sectionhead"><h2>Quick focus</h2><span class="subtle">One thing at a time</span></div>
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between"><div><b style="font-size:12px">Pomodoro session</b><div class="subtle" style="margin-top:4px">25 min focus · 5 min break</div></div><button class="primary" id="goFocus">Start focus →</button></div>
+    </section>
+    <section class="page" id="tasksPage">
+      <div class="greeting"><div><h1>My tasks</h1><p>Organize your thoughts into action.</p></div><button class="primary" id="newTaskBtn" style="padding:10px 13px">＋ Task</button></div>
+      <div class="quick" style="margin-bottom:10px"><input id="taskSearch" placeholder="Search tasks, tags, descriptions…"></div>
+      <div class="sectionhead"><h2 id="taskListTitle">All tasks</h2><span class="subtle" id="taskTotal"></span></div>
+      <div class="card" id="allTasks"></div>
+      <div class="sectionhead"><h2>Folders</h2><button class="soft" id="addFolder">＋ New folder</button></div>
+      <div class="card" id="folderList"></div>
+      <div class="sectionhead"><h2>Tags & hashtags</h2><span class="subtle">Tap to filter</span></div>
+      <div class="card"><div class="taglist" id="tagList"></div></div>
+    </section>
+    <section class="page" id="calendarPage">
+      <div class="greeting"><div><h1>Calendar</h1><p>See what your days look like.</p></div></div>
+      <div class="card"><div class="calendarhead"><button class="iconbtn" id="prevMonth">‹</button><strong id="monthTitle"></strong><button class="iconbtn" id="nextMonth">›</button></div><div class="calendargrid" id="calendarGrid"></div></div>
+      <div class="sectionhead"><h2 id="selectedDateTitle">Selected day</h2><button class="soft" id="addOnDate">＋ Add task</button></div>
+      <div class="card" id="dateTasks"></div>
+    </section>
+    <section class="page" id="focusPage">
+      <div class="greeting"><div><h1>Focus studio</h1><p>Protect your attention. Make progress.</p></div></div>
       <div class="card">
-        <div class="cal-head">
-          <span class="month-label" id="monthLabel"></span>
-          <div class="cal-nav">
-            <button id="prevMonth" aria-label="Previous month">‹</button>
-            <button id="nextMonth" aria-label="Next month">›</button>
-          </div>
-        </div>
-        <div class="weekday-row">
-          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
-        </div>
-        <div class="day-grid" id="dayGrid"></div>
-
-        <div class="cat-manager">
-          <div class="sec-title">Categories</div>
-          <div class="cat-list" id="catList"></div>
-          <div class="add-cat-row">
-            <input type="color" id="newCatColor" value="#e0322c">
-            <input type="text" id="newCatName" placeholder="New category name" maxlength="24">
-            <button id="addCatBtn" type="button">Add</button>
-          </div>
-        </div>
+        <div class="timerdisplay"><div class="timerlabel" id="timerMode">Pomodoro · Focus</div><div class="time" id="timerDisplay">25:00</div><div class="timerhint" id="timerHint">Ready when you are</div></div>
+        <div class="timercontrols"><button id="timerReset">Reset</button><button class="primary" id="timerStart">Start</button><button id="timerSkip">Skip</button></div>
+        <div class="row2"><div class="field"><label>Focus (minutes)</label><input id="focusMinutes" type="number" min="1" max="180" value="25"></div><div class="field"><label>Break (minutes)</label><input id="breakMinutes" type="number" min="1" max="60" value="5"></div></div>
+        <div class="field"><label>Working on</label><select id="focusTask"><option value="">Choose a task (optional)</option></select></div>
       </div>
-
-      <button class="card stopwatch-launch" id="stopwatchBtn" type="button">
-        <span class="sw-launch-icon">⏱</span>
-        <span class="sw-launch-text">
-          <span class="sw-launch-title">Stopwatch</span>
-          <span class="sw-launch-sub">Track a task in real time</span>
-        </span>
-      </button>
-    </div>
-
-    <!-- Day panel -->
-    <div class="card">
-      <div class="day-panel-head">
-        <div>
-          <div class="date-title" id="dateTitle">—</div>
-          <div class="date-sub" id="dateSub"></div>
-        </div>
-        <div class="tracked-total">
-          <span class="num" id="totalTracked">0h 0m</span>
-          <span class="lbl">tracked</span>
-        </div>
-      </div>
-
-      <div class="breakdown" id="breakdown" style="display:none;">
-        <div class="breakdown-bar" id="breakdownBar"></div>
-        <div class="breakdown-legend" id="breakdownLegend"></div>
-      </div>
-
-      <label class="view-toggle">
-        <input type="checkbox" id="timelineToggle" checked>
-        Show hour-by-hour timeline
-      </label>
-
-      <div class="day-body" id="dayBody">
-        <div class="rail-wrap" id="railWrap">
-          <div class="rail-track" id="railTrack"></div>
-        </div>
-        <div class="entries-col" id="entriesCol">
-          <div class="empty-state">
-            <span class="glyph">···</span>
-            <p>Loading your log…</p>
-          </div>
-        </div>
-      </div>
-
-      <form class="add-form" id="addForm">
-        <div class="form-title">
-          <span id="formTitleText">Add an activity</span>
-          <span class="cancel-edit" id="cancelEdit" style="display:none;">Cancel edit</span>
-        </div>
-        <div class="row">
-          <div class="field grow">
-            <label for="fTitle">What did you do</label>
-            <input type="text" id="fTitle" placeholder="e.g. Deep work on report" maxlength="120" required>
-          </div>
-          <div class="field">
-            <label for="fCat">Category</label>
-            <select id="fCat"></select>
-          </div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="fStart">Start</label>
-            <input type="time" id="fStart" required>
-          </div>
-          <div class="field">
-            <label for="fEnd">End</label>
-            <input type="time" id="fEnd" required>
-          </div>
-        </div>
-        <div class="row">
-          <div class="field grow">
-            <label for="fNotes">Notes (optional)</label>
-            <textarea id="fNotes" rows="2" placeholder="Any detail worth remembering" maxlength="300"></textarea>
-          </div>
-        </div>
-        <button type="submit" class="submit" id="submitBtn">Add to log</button>
-        <div class="form-error" id="formError"></div>
-      </form>
-    </div>
-  </div>
-
-  <p class="status-msg" id="statusMsg">Your log saves automatically and is private to you.</p>
+      <div class="sectionhead"><h2>Task stopwatch</h2><span class="subtle">Track time without a deadline</span></div>
+      <div class="card"><div class="field"><label>Choose task</label><select id="stopwatchTask"><option value="">Select a task</option></select></div><div class="timerdisplay" style="padding:8px"><div class="time" style="font-size:38px" id="stopwatchDisplay">00:00:00</div><div class="timerhint">Elapsed time is saved to the task</div></div><div class="timercontrols"><button id="stopwatchReset">Reset</button><button class="primary" id="stopwatchStart">Start stopwatch</button><button id="stopwatchStop">Stop & save</button></div></div>
+      <div class="focus"><h3>📵 Phone-down Focus Mode</h3><p>Enable this while a Pomodoro is running. Put your phone face-down to stay focused. If supported, lifting or moving the phone pauses the session and flashes the screen red as a gentle nudge. Motion sensor access varies by browser.</p><button class="soft" id="motionEnable">Enable motion detection</button> <span class="smallnote" id="motionStatus">Not enabled</span></div>
+    </section>
+    <section class="page" id="tagsPage">
+      <div class="greeting"><div><h1 id="filteredTitle">Tag explorer</h1><p>Every task connected to this label.</p></div></div>
+      <div class="card"><div class="taglist" id="explorerTags"></div></div>
+      <div class="sectionhead"><h2>Matching tasks</h2></div><div class="card" id="filteredTasks"></div>
+    </section>
+  </main>
+  <nav class="nav">
+    <button class="active" data-page="homePage"><span class="ni">⌂</span>Home</button>
+    <button data-page="tasksPage"><span class="ni">▤</span>Tasks</button>
+    <button data-page="calendarPage"><span class="ni">▦</span>Calendar</button>
+    <button data-page="focusPage"><span class="ni">◷</span>Focus</button>
+    <button data-page="tagsPage"><span class="ni">#</span>Tags</button>
+  </nav>
+  <div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><h2 id="modalTitle">New task</h2><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
 </div>
-
-<div class="modal-overlay hidden" id="swOverlay">
-  <div class="modal-card">
-    <button class="modal-close" id="swClose" title="Close" type="button">✕</button>
-    <div class="modal-title">Stopwatch</div>
-    <div class="modal-sub" id="swSub">Set what you're tracking, then start.</div>
-
-    <div class="sw-field field">
-      <label for="swTitle">What are you tracking</label>
-      <input type="text" id="swTitle" placeholder="e.g. Deep work on report" maxlength="120">
-    </div>
-    <div class="sw-field field">
-      <label for="swCat">Category</label>
-      <select id="swCat"></select>
-    </div>
-
-    <div class="sw-display" id="swDisplay">00:00:00</div>
-
-    <button class="sw-btn" id="swToggleBtn" type="button">Start</button>
-    <div class="form-error" id="swError"></div>
-  </div>
-</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const quotes=[
+"Small steps every day add up to remarkable results.","You don't have to see the whole staircase. Just take the first step.","The secret of getting ahead is getting started.","Focus on progress, not perfection.","Your future is created by what you do today, not tomorrow.","It always seems impossible until it's done.","One focused hour can change the shape of your day.","Great things are done by a series of small things brought together.","Start where you are. Use what you have. Do what you can.","Action is the foundational key to all success.","Don't count the days. Make the days count.","A little progress each day adds up to big results.","You are capable of more than you think.","Discipline is choosing what you want most over what you want now.","The way to get started is to quit talking and begin doing.","Breathe. Begin again. Keep going.","Make space for what matters.","Done is better than perfect.","Dreams don't work unless you do.","Every accomplishment starts with the decision to try."
+];
+let state=JSON.parse(localStorage.getItem('dotday_state')||'null')||{tasks:[],folders:['Personal','Study','Work'],focusSeconds:0,settings:{sound:null}};
+function save(){localStorage.setItem('dotday_state',JSON.stringify(state));renderAll()}
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateFmt(d){if(!d)return '';return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function taskTags(t){return (t.tags||[]).map(x=>x.trim().replace(/^#/,'')).filter(Boolean)}
+function taskRow(t){let tags=taskTags(t).map(x=>`<span class="chip">#${escapeHtml(x)}</span>`).join('');return `<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}',this.checked)"><div class="taskmain"><div class="tasktitle">${escapeHtml(t.title)}</div><div class="taskmeta">${t.date?`<span class="chip ${t.date<today()&&!t.done?'red':''}">◷ ${dateFmt(t.date)}</span>`:''}${t.reminder?'<span class="chip red">🔔 Reminder</span>':''}${t.folder?`<span class="chip">▣ ${escapeHtml(t.folder)}</span>`:''}${t.elapsed?`<span class="chip">⏱ ${formatTime(t.elapsed)}</span>`:''}${tags}</div></div><div class="taskactions"><button class="mini" title="Edit" onclick="editTask('${t.id}')">✎</button><button class="mini" title="Delete" onclick="deleteTask('${t.id}')">×</button></div></div>`}
+function listHtml(arr){return arr.length?arr.map(taskRow).join(''):'<div class="empty">Nothing here yet. Add a task to get started ✨</div>'}
+function toggleTask(id,v){let t=state.tasks.find(x=>x.id===id);if(t){t.done=v;save()}}
+function deleteTask(id){if(confirm('Delete this task?')){state.tasks=state.tasks.filter(x=>x.id!==id);save()}}
+function editTask(id){openTaskModal(state.tasks.find(x=>x.id===id))}
+function formatTime(s){s=Math.floor(s||0);let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':')}
+function renderAll(){let pending=state.tasks.filter(t=>!t.done);$('todoCount').textContent=pending.length;$('doneCount').textContent=state.tasks.filter(t=>t.done).length;$('focusCount').textContent=Math.floor(state.focusSeconds/60)+'m';$('todayTasks').innerHTML=listHtml(state.tasks.filter(t=>t.date===today()).sort((a,b)=>(a.reminderAt||'').localeCompare(b.reminderAt||'')));$('allTasks').innerHTML=listHtml(filteredTaskData());$('taskTotal').textContent=state.tasks.length+' total';renderFolders();renderTags();renderCalendar();refreshTaskSelects()}
+function filteredTaskData(){let q=($('taskSearch')?.value||'').toLowerCase();return state.tasks.filter(t=>[t.title,t.description,t.folder,...taskTags(t)].join(' ').toLowerCase().includes(q))}
+function renderFolders(){let counts=state.folders.map(f=>({f,n:state.tasks.filter(t=>t.folder===f).length}));$('folderList').innerHTML=counts.length?counts.map(x=>`<div class="folderrow"><span class="foldername">📁 ${escapeHtml(x.f)}</span><span class="foldercount">${x.n} tasks <button class="mini" onclick="filterFolder('${escapeHtml(x.f)}')">Open →</button></span></div>`).join(''):'<div class="empty">Create a folder to organize tasks.</div>'}
+function renderTags(){let tags=[...new Set(state.tasks.flatMap(taskTags))].sort();$('tagList').innerHTML=tags.length?tags.map(t=>`<button class="tagbutton" onclick="showTag('${escapeHtml(t)}')">#${escapeHtml(t)}</button>`).join(''):'<span class="smallnote">Tags you add to tasks will appear here automatically.</span>';$('explorerTags').innerHTML=tags.map(t=>`<button class="tagbutton" onclick="showTag('${escapeHtml(t)}')">#${escapeHtml(t)}</button>`).join('')}
+function showTag(tag){$('filteredTitle').textContent='#'+tag;$('filteredTasks').innerHTML=listHtml(state.tasks.filter(t=>taskTags(t).includes(tag)));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='tagsPage'));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='tagsPage'))}
+function filterFolder(folder){$('taskListTitle').textContent=folder;$('allTasks').innerHTML=listHtml(state.tasks.filter(t=>t.folder===folder));goPage('tasksPage')}
+function goPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='calendarPage')renderCalendar()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goPage(b.dataset.page));
+$('openAllTasks').onclick=() => goPage('tasksPage');$('goFocus').onclick=()=>goPage('focusPage');
+function openTaskModal(task=null,preDate=''){let t=task||{};$('modalTitle').textContent=task?'Edit task':'Create a task';$('modalBody').innerHTML=`<div class="field"><label>Task name *</label><input id="fTitle" maxlength="120" placeholder="e.g. Finish assignment" value="${escapeHtml(t.title||'')}"></div><div class="field"><label>Description</label><textarea id="fDesc" placeholder="Add details, notes or steps…">${escapeHtml(t.description||'')}</textarea></div><div class="row2"><div class="field"><label>Folder</label><select id="fFolder"><option value="">No folder</option>${state.folders.map(f=>`<option ${t.folder===f?'selected':''}>${escapeHtml(f)}</option>`).join('')}</select></div><div class="field"><label>Due date</label><input id="fDate" type="date" value="${t.date||preDate||''}"></div></div><div class="field"><label>Tags / hashtags (comma separated)</label><input id="fTags" placeholder="study, urgent, ideas" value="${escapeHtml(taskTags(t).join(', '))}"></div><div class="field"><label><input type="checkbox" id="fRemind" style="width:auto" ${t.reminder?'checked':''}> Set a reminder for this task</label></div><div class="row2"><div class="field"><label>Reminder date</label><input id="fRemDate" type="date" value="${t.reminderAt?.slice(0,10)||t.date||preDate||today()}"></div><div class="field"><label>Reminder time</label><input id="fRemTime" type="time" value="${t.reminderAt?.slice(11,16)||'09:00'}"></div></div><div class="smallnote">Reminders use your device's notification permission. Keep this app open for reliable in-page reminders.</div><button class="primary full" id="saveTask">${task?'Save changes':'Create task'}</button>`;
+$('modalBack').classList.add('show');$('saveTask').onclick=()=>{let title=$('fTitle').value.trim();if(!title){$('fTitle').focus();return}let reminder=$('fRemind').checked;let obj={id:t.id||uid(),title,description:$('fDesc').value.trim(),folder:$('fFolder').value,date:$('fDate').value,tags:$('fTags').value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean),reminder,reminderAt:reminder?$('fRemDate').value+'T'+$('fRemTime').value:'',done:t.done||false,elapsed:t.elapsed||0,notified:t.notified||false};let i=state.tasks.findIndex(x=>x.id===obj.id);if(i>=0)state.tasks[i]=obj;else state.tasks.push(obj);$('modalBack').classList.remove('show');save();if(reminder)requestNotificationPermission()}}
+function closeModal(){$('modalBack').classList.remove('show')}$('closeModal').onclick=closeModal;$('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};
+$('newTaskBtn').onclick=()=>openTaskModal();$('addOnDate').onclick=()=>openTaskModal(null,selectedDate);
+$('quickAdd').onclick=()=>{let v=$('quickTitle').value.trim();if(!v)return;state.tasks.push({id:uid(),title:v,description:'',folder:'',date:today(),tags:[],reminder:false,done:false,elapsed:0});$('quickTitle').value='';save()};$('quickTitle').addEventListener('keydown',e=>{if(e.key==='Enter')$('quickAdd').click()});
+$('taskSearch').oninput=()=>{$('allTasks').innerHTML=listHtml(filteredTaskData())};
+$('addFolder').onclick=()=>{let f=prompt('Name your new folder');if(f&&f.trim()&&!state.folders.includes(f.trim())){state.folders.push(f.trim());save()}};
+let selectedDate=today(),calMonth=new Date();function renderCalendar(){let y=calMonth.getFullYear(),m=calMonth.getMonth();$('monthTitle').textContent=calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});let first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),out=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let has=state.tasks.some(t=>t.date===iso);out+=`<button class="day ${d.getMonth()!==m?'muted':''} ${iso===selectedDate?'selected':''}" onclick="selectDate('${iso}')">${d.getDate()}${has?'<i class="dot"></i>':''}</button>`} $('calendarGrid').innerHTML=out;$('selectedDateTitle').textContent=new Date(selectedDate+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});$('dateTasks').innerHTML=listHtml(state.tasks.filter(t=>t.date===selectedDate))}
+function selectDate(d){selectedDate=d;calMonth=new Date(d+'T12:00:00');renderCalendar()}$('prevMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);renderCalendar()};
+function refreshTaskSelects(){let opts='<option value="">Choose a task (optional)</option>'+state.tasks.filter(t=>!t.done).map(t=>`<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');let old=$('focusTask').value;$('focusTask').innerHTML=opts;$('focusTask').value=old;let sw='<option value="">Select a task</option>'+state.tasks.map(t=>`<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');let oldsw=$('stopwatchTask').value;$('stopwatchTask').innerHTML=sw;$('stopwatchTask').value=oldsw}
+let pomo={running:false,mode:'focus',remaining:1500,interval:null};function updatePomo(){ $('timerDisplay').textContent=formatTimer(pomo.remaining);$('timerMode').textContent='Pomodoro · '+(pomo.mode==='focus'?'Focus':'Break');$('timerHint').textContent=pomo.running?'Stay with this one thing.': 'Ready when you are';$('timerStart').textContent=pomo.running?'Pause':'Start'}
+function formatTimer(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function setPomoMode(mode){pomo.mode=mode;pomo.remaining=(mode==='focus'?Number($('focusMinutes').value)||25:Number($('breakMinutes').value)||5)*60;updatePomo()}
+function stopPomo(){clearInterval(pomo.interval);pomo.interval=null;pomo.running=false;updatePomo()}
+$('timerStart').onclick=()=>{if(pomo.running){stopPomo();return}pomo.running=true;updatePomo();pomo.interval=setInterval(()=>{pomo.remaining--;if(pomo.mode==='focus')state.focusSeconds++;if(pomo.remaining<=0){stopPomo();playAlert();notify('Pomodoro complete',pomo.mode==='focus'?'Great work! Take a short break.':'Break finished. Ready for another round?');setPomoMode(pomo.mode==='focus'?'break':'focus')}if(state.focusSeconds%15===0)localStorage.setItem('dotday_state',JSON.stringify(state));updatePomo()},1000)};
+$('timerReset').onclick=()=>{stopPomo();setPomoMode(pomo.mode)};$('timerSkip').onclick=()=>{stopPomo();setPomoMode(pomo.mode==='focus'?'break':'focus')};$('focusMinutes').onchange=()=>{if(!pomo.running&&pomo.mode==='focus')setPomoMode('focus')};$('breakMinutes').onchange=()=>{if(!pomo.running&&pomo.mode==='break')setPomoMode('break')};
+let sw={running:false,start:0,elapsed:0,interval:null};function renderSw(){let s=sw.elapsed+(sw.running?(Date.now()-sw.start)/1000:0);$('stopwatchDisplay').textContent=formatTime(s);$('stopwatchStart').textContent=sw.running?'Pause':'Start stopwatch'}
+$('stopwatchStart').onclick=()=>{if(sw.running){sw.elapsed+=(Date.now()-sw.start)/1000;sw.running=false;clearInterval(sw.interval)}else{if(!$('stopwatchTask').value){alert('Choose a task first.');return}sw.start=Date.now();sw.running=true;sw.interval=setInterval(renderSw,250)}renderSw()};
+$('stopwatchStop').onclick=()=>{if(!sw.running&&!sw.elapsed)return;let s=sw.elapsed+(sw.running?(Date.now()-sw.start)/1000:0),id=$('stopwatchTask').value,t=state.tasks.find(x=>x.id===id);if(t){t.elapsed=(t.elapsed||0)+Math.round(s);save()}sw.running=false;sw.elapsed=0;clearInterval(sw.interval);renderSw()};
+$('stopwatchReset').onclick=()=>{sw.running=false;sw.elapsed=0;clearInterval(sw.interval);renderSw()};
+let motionOn=false,faceDown=false;async function enableMotion(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){let p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw Error('Permission denied')}window.addEventListener('deviceorientation',onOrientation);window.addEventListener('devicemotion',onMotion);motionOn=true;$('motionStatus').textContent='Listening for phone movement';$('motionEnable').textContent='Motion detection enabled'}catch(e){$('motionStatus').textContent='Sensor unavailable — '+e.message}}
+function onOrientation(e){if(e.beta==null||e.gamma==null)return;let down=Math.abs(e.beta)>150&&Math.abs(e.gamma)<35;if(down&&!faceDown){faceDown=true;$('motionStatus').textContent='Phone-down detected';}else if(!down&&faceDown){faceDown=false;if(pomo.running){stopPomo();$('app').classList.add('focus-alert');$('motionStatus').textContent='Phone picked up — timer paused';setTimeout(()=>$('app').classList.remove('focus-alert'),3500)}}}
+function onMotion(e){/* Motion listener keeps sensor permission active on browsers that require it. */}
+$('motionEnable').onclick=enableMotion;
+function requestNotificationPermission(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}
+function notify(title,body){if('Notification'in window&&Notification.permission==='granted'){try{new Notification(title,{body,icon:''})}catch(e){}}}
+function playAlert(){try{if(state.settings.sound){let a=new Audio(state.settings.sound);a.play().catch(()=>beep())}else beep()}catch(e){beep()}}
+function beep(){try{let c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=740;g.gain.value=.12;o.start();o.stop(c.currentTime+.35)}catch(e){}}
+function checkReminders(){let now=new Date();state.tasks.forEach(t=>{if(t.reminder&&t.reminderAt&&!t.notified&&new Date(t.reminderAt)<=now){t.notified=true;notify('Task reminder: '+t.title,t.description||'It’s time to work on this task.');playAlert()}});localStorage.setItem('dotday_state',JSON.stringify(state))}
+setInterval(checkReminders,15000);
+$('settingsBtn').onclick=()=>{$('modalTitle').textContent='Settings';$('modalBody').innerHTML=`<div class="field"><label>Custom notification ringtone</label><input type="file" id="soundFile" accept="audio/*"></div><div class="smallnote">Choose an audio file from your device. It will be used for reminders and timer alerts on this device. Large files may exceed browser storage limits.</div><div class="field"><label>Notifications</label><button class="soft" id="askNotify">Enable browser notifications</button></div><button class="primary full" id="saveSettings">Save settings</button>`;$('modalBack').classList.add('show');$('askNotify').onclick=requestNotificationPermission;$('saveSettings').onclick=()=>{let f=$('soundFile').files[0];if(f){if(f.size>1500000){alert('Please choose an audio file under 1.5 MB.');return}let r=new FileReader();r.onload=()=>{state.settings.sound=r.result;save();closeModal()};r.readAsDataURL(f)}else closeModal()}};
+function init(){let q=quotes[Math.floor(Math.random()*quotes.length)];$('quoteText').textContent=q;let h=new Date().getHours();$('greeting').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' ✨';$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});renderAll();updatePomo();renderSw()}
+init();setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})},30000);
+</script>
 
 <script>
-(function(){
-  const pad = n => String(n).padStart(2,'0');
-  const fmtKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const DEFAULT_ACCENT = '#e0322c';
-  const DEFAULT_CATEGORIES = [
-    {id:'work', label:'Work', color:'#111111'},
-    {id:'study', label:'Study', color:'#3a6ea5'},
-    {id:'health', label:'Health', color:'#3a9e6a'},
-    {id:'personal', label:'Personal', color:'#c9622e'},
-    {id:'other', label:'Other', color:'#8c8c8c'}
-  ];
-
-  let categories = [];
-  let settings = { accent: DEFAULT_ACCENT, showTimeline: true };
-
-  function timeToMin(t){ const [h,m] = t.split(':').map(Number); return h*60+m; }
-  function minToLabel(mins){
-    let h = Math.floor(mins/60), m = mins%60;
-    const ap = h>=12 ? 'PM':'AM';
-    let h12 = h%12; if(h12===0) h12=12;
-    return `${h12}:${pad(m)} ${ap}`;
-  }
-  function durLabel(startMin,endMin){
-    let d = endMin-startMin;
-    if(d<0) d += 1440;
-    const h = Math.floor(d/60), m = d%60;
-    if(h && m) return `${h}h ${m}m`;
-    if(h) return `${h}h`;
-    return `${m}m`;
-  }
-
-  let today = new Date();
-  let viewYear = today.getFullYear();
-  let viewMonth = today.getMonth();
-  let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  let monthHasEntries = new Set();
-  let editingId = null;
-
-  const monthLabel = document.getElementById('monthLabel');
-  const dayGrid = document.getElementById('dayGrid');
-  const dateTitle = document.getElementById('dateTitle');
-  const dateSub = document.getElementById('dateSub');
-  const entriesCol = document.getElementById('entriesCol');
-  const railTrack = document.getElementById('railTrack');
-  const railWrap = document.getElementById('railWrap');
-  const dayBody = document.getElementById('dayBody');
-  const totalTracked = document.getElementById('totalTracked');
-  const statusMsg = document.getElementById('statusMsg');
-  const catList = document.getElementById('catList');
-  const fCat = document.getElementById('fCat');
-  const breakdownEl = document.getElementById('breakdown');
-  const breakdownBar = document.getElementById('breakdownBar');
-  const breakdownLegend = document.getElementById('breakdownLegend');
-  const timelineToggle = document.getElementById('timelineToggle');
-  const accentPicker = document.getElementById('accentPicker');
-  const formTitleText = document.getElementById('formTitleText');
-  const cancelEditBtn = document.getElementById('cancelEdit');
-  const submitBtn = document.getElementById('submitBtn');
-
-  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-
-  function renderTodayStamp(){
-    document.getElementById('todayBig').textContent = `${DAY_NAMES[today.getDay()]}`;
-    document.getElementById('todaySmall').innerHTML = `<br>${MONTH_NAMES[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}`;
-  }
-
-  // ---------- settings ----------
-  async function loadSettings(){
-    try{
-      const res = await window.storage.get('settings', false);
-      if(res && res.value){ settings = Object.assign(settings, JSON.parse(res.value)); }
-    }catch(e){ /* first run */ }
-    document.documentElement.style.setProperty('--accent', settings.accent || DEFAULT_ACCENT);
-    accentPicker.value = settings.accent || DEFAULT_ACCENT;
-    timelineToggle.checked = settings.showTimeline !== false;
-    applyTimelineVisibility();
-  }
-  async function saveSettings(){
-    try{ await window.storage.set('settings', JSON.stringify(settings), false); }catch(e){}
-  }
-  function applyTimelineVisibility(){
-    if(settings.showTimeline === false){
-      railWrap.style.display = 'none';
-      dayBody.classList.add('no-rail');
-    }else{
-      railWrap.style.display = '';
-      dayBody.classList.remove('no-rail');
-    }
-  }
-
-  accentPicker.addEventListener('input', () => {
-    settings.accent = accentPicker.value;
-    document.documentElement.style.setProperty('--accent', settings.accent);
-  });
-  accentPicker.addEventListener('change', saveSettings);
-
-  timelineToggle.addEventListener('change', () => {
-    settings.showTimeline = timelineToggle.checked;
-    applyTimelineVisibility();
-    saveSettings();
-  });
-
-  // ---------- categories ----------
-  async function loadCategories(){
-    try{
-      const res = await window.storage.get('categories', false);
-      if(res && res.value){
-        categories = JSON.parse(res.value);
-      }else{
-        categories = DEFAULT_CATEGORIES.slice();
-        await saveCategories();
-      }
-    }catch(e){
-      categories = DEFAULT_CATEGORIES.slice();
-    }
-    renderCategoryUI();
-  }
-  async function saveCategories(){
-    try{ await window.storage.set('categories', JSON.stringify(categories), false); }catch(e){}
-  }
-  function catInfo(id){
-    return categories.find(c => c.id === id) || {id:'other', label:'Uncategorized', color:'#c9c9c9'};
-  }
-  function renderCategoryUI(){
-    catList.innerHTML = '';
-    categories.forEach(c => {
-      const row = document.createElement('div');
-      row.className = 'cat-row';
-      row.innerHTML = `
-        <span class="swatch" style="background:${c.color}"></span>
-        <span class="name"></span>
-        <button class="cat-del" data-id="${c.id}" title="Delete category">✕</button>
-      `;
-      row.querySelector('.name').textContent = c.label;
-      row.querySelector('.cat-del').addEventListener('click', () => deleteCategory(c.id));
-      catList.appendChild(row);
-    });
-
-    fCat.innerHTML = '';
-    categories.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.textContent = c.label;
-      fCat.appendChild(opt);
-    });
-    if(typeof renderSwCatOptions === 'function' && !swRunning) renderSwCatOptions();
-  }
-  async function deleteCategory(id){
-    if(categories.length <= 1) return;
-    categories = categories.filter(c => c.id !== id);
-    await saveCategories();
-    renderCategoryUI();
-    loadDay();
-  }
-  document.getElementById('addCatBtn').addEventListener('click', async () => {
-    const nameInput = document.getElementById('newCatName');
-    const colorInput = document.getElementById('newCatColor');
-    const name = nameInput.value.trim();
-    if(!name) return;
-    const id = 'c' + Date.now().toString(36);
-    categories.push({id, label:name, color:colorInput.value});
-    await saveCategories();
-    renderCategoryUI();
-    nameInput.value = '';
-  });
-
-  // ---------- stopwatch ----------
-  const stopwatchBtn = document.getElementById('stopwatchBtn');
-  const swOverlay = document.getElementById('swOverlay');
-  const swClose = document.getElementById('swClose');
-  const swTitleInput = document.getElementById('swTitle');
-  const swCatSelect = document.getElementById('swCat');
-  const swDisplay = document.getElementById('swDisplay');
-  const swToggleBtn = document.getElementById('swToggleBtn');
-  const swError = document.getElementById('swError');
-  const swSub = document.getElementById('swSub');
-
-  let swRunning = false;
-  let swStartDate = null;
-  let swInterval = null;
-
-  function renderSwCatOptions(){
-    const prev = swCatSelect.value;
-    swCatSelect.innerHTML = '';
-    categories.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.textContent = c.label;
-      swCatSelect.appendChild(opt);
-    });
-    if(prev && categories.some(c => c.id === prev)) swCatSelect.value = prev;
-  }
-
-  function fmtElapsed(ms){
-    let s = Math.max(0, Math.floor(ms/1000));
-    const h = Math.floor(s/3600); s -= h*3600;
-    const m = Math.floor(s/60); s -= m*60;
-    return `${pad(h)}:${pad(m)}:${pad(s)}`;
-  }
-
-  function tickStopwatch(){
-    if(!swStartDate) return;
-    swDisplay.textContent = fmtElapsed(Date.now() - swStartDate.getTime());
-  }
-
-  function enterRunningState(){
-    swRunning = true;
-    swTitleInput.disabled = true;
-    swCatSelect.disabled = true;
-    swToggleBtn.textContent = 'Stop & save';
-    swToggleBtn.classList.add('stop');
-    swDisplay.classList.add('running');
-    swSub.textContent = "Tracking — tap stop when you're done.";
-    stopwatchBtn.classList.add('active');
-    stopwatchBtn.querySelector('.sw-launch-sub').textContent = 'Tracking now';
-    tickStopwatch();
-    clearInterval(swInterval);
-    swInterval = setInterval(tickStopwatch, 1000);
-  }
-
-  function exitRunningState(){
-    swRunning = false;
-    clearInterval(swInterval);
-    swInterval = null;
-    swTitleInput.disabled = false;
-    swCatSelect.disabled = false;
-    swToggleBtn.textContent = 'Start';
-    swToggleBtn.classList.remove('stop');
-    swDisplay.classList.remove('running');
-    swDisplay.textContent = '00:00:00';
-    swSub.textContent = "Set what you're tracking, then start.";
-    swStartDate = null;
-    stopwatchBtn.classList.remove('active');
-    stopwatchBtn.querySelector('.sw-launch-sub').textContent = 'Track a task in real time';
-  }
-
-  async function openStopwatch(){
-    swError.textContent = '';
-    renderSwCatOptions();
-    swOverlay.classList.remove('hidden');
-    if(swRunning) return;
-    try{
-      const res = await window.storage.get('stopwatch_active', false);
-      if(res && res.value){
-        const active = JSON.parse(res.value);
-        swStartDate = new Date(active.startTime);
-        swTitleInput.value = active.title || '';
-        if(active.category) swCatSelect.value = active.category;
-        enterRunningState();
-      }
-    }catch(e){ /* no active session */ }
-  }
-
-  stopwatchBtn.addEventListener('click', openStopwatch);
-  swClose.addEventListener('click', () => { swOverlay.classList.add('hidden'); });
-  swOverlay.addEventListener('click', (ev) => { if(ev.target === swOverlay) swOverlay.classList.add('hidden'); });
-
-  swToggleBtn.addEventListener('click', async () => {
-    swError.textContent = '';
-
-    if(!swRunning){
-      const title = swTitleInput.value.trim();
-      if(!title){ swError.textContent = 'Give it a short description before starting.'; return; }
-      swStartDate = new Date();
-      try{
-        await window.storage.set('stopwatch_active', JSON.stringify({
-          title, category: swCatSelect.value, startTime: swStartDate.getTime()
-        }), false);
-      }catch(e){}
-      enterRunningState();
-      return;
-    }
-
-    // stopping — save the tracked session as an activity entry
-    const endDate = new Date();
-    const startKey = fmtKey(swStartDate);
-    const title = swTitleInput.value.trim();
-    const category = swCatSelect.value;
-    const start = `${pad(swStartDate.getHours())}:${pad(swStartDate.getMinutes())}`;
-    let end = `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`;
-    if(end === start){
-      const bumped = new Date(swStartDate.getTime() + 60000);
-      end = `${pad(bumped.getHours())}:${pad(bumped.getMinutes())}`;
-    }
-
-    let entries = [];
-    try{
-      const res = await window.storage.get(`activities:${startKey}`, false);
-      if(res && res.value) entries = JSON.parse(res.value);
-    }catch(e){ entries = []; }
-    entries.push({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
-      title, category, start, end, notes:''
-    });
-
-    try{
-      await saveDayEntries(startKey, entries);
-      await window.storage.delete('stopwatch_active', false);
-    }catch(e){
-      swError.textContent = 'Could not save — try tapping stop again.';
-      return;
-    }
-
-    exitRunningState();
-    swTitleInput.value = '';
-    swOverlay.classList.add('hidden');
-    statusMsg.textContent = 'Stopwatch session saved to your log.';
-
-    await renderCalendar();
-    if(fmtKey(selectedDate) === startKey) loadDay();
-  });
-
-  // ---------- calendar ----------
-  function renderRailHours(){
-    railTrack.innerHTML = '';
-    for(let h=0; h<=24; h+=2){
-      const marker = document.createElement('div');
-      marker.className = 'rail-hour';
-      marker.style.top = (h/24*100) + '%';
-      marker.textContent = h===24 ? '24' : pad(h)+':00';
-      railTrack.appendChild(marker);
-    }
-  }
-
-  async function fetchMonthEntryDates(y,m){
-    monthHasEntries = new Set();
-    try{
-      const prefix = `activities:${y}-${pad(m+1)}`;
-      const res = await window.storage.list(prefix, false);
-      if(res && res.keys){
-        res.keys.forEach(k => monthHasEntries.add(k.replace('activities:','')));
-      }
-    }catch(e){}
-  }
-
-  async function renderCalendar(){
-    monthLabel.textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
-    await fetchMonthEntryDates(viewYear, viewMonth);
-
-    dayGrid.innerHTML = '';
-    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-    const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-
-    for(let i=0;i<firstDay;i++){
-      const cell = document.createElement('div');
-      cell.className = 'day-cell empty';
-      dayGrid.appendChild(cell);
-    }
-
-    for(let d=1; d<=daysInMonth; d++){
-      const cell = document.createElement('div');
-      cell.className = 'day-cell';
-      const cellDate = new Date(viewYear, viewMonth, d);
-      const key = fmtKey(cellDate);
-      const isToday = fmtKey(today) === key;
-      const isSelected = fmtKey(selectedDate) === key;
-      if(isToday) cell.classList.add('today');
-      if(isSelected) cell.classList.add('selected');
-
-      const numSpan = document.createElement('span');
-      numSpan.textContent = d;
-      cell.appendChild(numSpan);
-
-      if(monthHasEntries.has(key)){
-        const dot = document.createElement('span');
-        dot.className = 'dot';
-        cell.appendChild(dot);
-      }
-
-      cell.addEventListener('click', () => {
-        selectedDate = cellDate;
-        resetForm();
-        renderCalendar();
-        loadDay();
-      });
-
-      dayGrid.appendChild(cell);
-    }
-  }
-
-  // ---------- day data ----------
-  async function loadDay(){
-    const key = fmtKey(selectedDate);
-    dateTitle.textContent = `${DAY_NAMES[selectedDate.getDay()]}, ${MONTH_NAMES[selectedDate.getMonth()]} ${selectedDate.getDate()}`;
-    dateSub.textContent = `${selectedDate.getFullYear()}`;
-    entriesCol.innerHTML = '<div class="empty-state"><span class="glyph">···</span><p>Loading…</p></div>';
-    renderRailHours();
-
-    let entries = [];
-    try{
-      const res = await window.storage.get(`activities:${key}`, false);
-      if(res && res.value) entries = JSON.parse(res.value);
-    }catch(e){ entries = []; }
-    entries.sort((a,b) => timeToMin(a.start) - timeToMin(b.start));
-    renderEntries(entries);
-    renderRailBlocks(entries);
-    renderTotal(entries);
-    renderBreakdown(entries);
-  }
-
-  function renderTotal(entries){
-    let totalMin = 0;
-    entries.forEach(e => {
-      let d = timeToMin(e.end) - timeToMin(e.start);
-      if(d<0) d += 1440;
-      totalMin += d;
-    });
-    const h = Math.floor(totalMin/60), m = totalMin%60;
-    totalTracked.textContent = `${h}h ${m}m`;
-  }
-
-  function renderBreakdown(entries){
-    if(entries.length === 0){ breakdownEl.style.display = 'none'; return; }
-    const totals = {};
-    let grand = 0;
-    entries.forEach(e => {
-      let d = timeToMin(e.end) - timeToMin(e.start);
-      if(d<0) d += 1440;
-      totals[e.category] = (totals[e.category]||0) + d;
-      grand += d;
-    });
-    if(grand === 0){ breakdownEl.style.display = 'none'; return; }
-    breakdownEl.style.display = 'block';
-    breakdownBar.innerHTML = '';
-    breakdownLegend.innerHTML = '';
-    Object.keys(totals).forEach(catId => {
-      const info = catInfo(catId);
-      const pct = (totals[catId]/grand*100);
-      const seg = document.createElement('div');
-      seg.className = 'seg';
-      seg.style.width = pct + '%';
-      seg.style.background = info.color;
-      seg.title = `${info.label}: ${durLabel(0,totals[catId])}`;
-      breakdownBar.appendChild(seg);
-
-      const li = document.createElement('div');
-      li.className = 'bl-item';
-      li.innerHTML = `<span class="bl-dot" style="background:${info.color}"></span><span></span>`;
-      li.querySelector('span:last-child').textContent = `${info.label} · ${durLabel(0,totals[catId])}`;
-      breakdownLegend.appendChild(li);
-    });
-  }
-
-  function renderEntries(entries){
-    entriesCol.innerHTML = '';
-    if(entries.length === 0){
-      entriesCol.innerHTML = `
-        <div class="empty-state">
-          <span class="glyph">···</span>
-          <p>Nothing logged for this day yet. Add what you did below — it'll show up here and on the timeline.</p>
-        </div>`;
-      return;
-    }
-    entries.forEach(e => {
-      const info = catInfo(e.category);
-      const row = document.createElement('div');
-      row.className = 'entry';
-      if(e.id === editingId) row.classList.add('editing');
-      const startMin = timeToMin(e.start), endMin = timeToMin(e.end);
-      row.innerHTML = `
-        <span class="cat-chip" style="background:${info.color}"></span>
-        <div class="body">
-          <div class="title"></div>
-          <div class="notes" style="display:none;"></div>
-          <div class="meta">
-            <span>${minToLabel(startMin)} – ${minToLabel(endMin)}</span>
-            <span class="dur">${durLabel(startMin,endMin)}</span>
-            <span></span>
-          </div>
-        </div>
-        <button class="del" title="Delete entry" data-id="${e.id}">✕</button>
-      `;
-      row.querySelector('.title').textContent = e.title;
-      row.querySelector('.meta span:last-child').textContent = info.label;
-      if(e.notes){
-        const notesEl = row.querySelector('.notes');
-        notesEl.style.display = 'block';
-        notesEl.textContent = e.notes;
-      }
-      row.querySelector('.del').addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        deleteEntry(e.id);
-      });
-      row.addEventListener('click', () => startEdit(e));
-      entriesCol.appendChild(row);
-    });
-  }
-
-  function renderRailBlocks(entries){
-    railTrack.querySelectorAll('.rail-block').forEach(b => b.remove());
-    entries.forEach(e => {
-      const info = catInfo(e.category);
-      const startMin = timeToMin(e.start);
-      let endMin = timeToMin(e.end);
-      if(endMin <= startMin) endMin = startMin + 15;
-      const block = document.createElement('div');
-      block.className = 'rail-block';
-      block.style.top = (startMin/1440*100) + '%';
-      block.style.height = Math.max(((endMin-startMin)/1440*100), 0.8) + '%';
-      block.style.background = info.color;
-      block.title = `${e.title} (${minToLabel(startMin)}–${minToLabel(endMin)})`;
-      block.addEventListener('click', () => startEdit(e));
-      railTrack.appendChild(block);
-    });
-  }
-
-  async function saveDayEntries(key, entries){
-    await window.storage.set(`activities:${key}`, JSON.stringify(entries), false);
-  }
-
-  async function deleteEntry(id){
-    const key = fmtKey(selectedDate);
-    let entries = [];
-    try{
-      const res = await window.storage.get(`activities:${key}`, false);
-      if(res && res.value) entries = JSON.parse(res.value);
-    }catch(e){ entries = []; }
-    entries = entries.filter(e => e.id !== id);
-    try{
-      if(entries.length === 0){
-        await window.storage.delete(`activities:${key}`, false);
-      }else{
-        await saveDayEntries(key, entries);
-      }
-      statusMsg.textContent = 'Entry removed.';
-      if(editingId === id) resetForm();
-    }catch(e){
-      statusMsg.textContent = 'Could not remove entry — try again.';
-    }
-    await renderCalendar();
-    loadDay();
-  }
-
-  // ---------- form: add / edit ----------
-  const addForm = document.getElementById('addForm');
-  const formError = document.getElementById('formError');
-
-  function startEdit(entry){
-    editingId = entry.id;
-    document.getElementById('fTitle').value = entry.title;
-    document.getElementById('fCat').value = entry.category;
-    document.getElementById('fStart').value = entry.start;
-    document.getElementById('fEnd').value = entry.end;
-    document.getElementById('fNotes').value = entry.notes || '';
-    formTitleText.textContent = 'Edit activity';
-    cancelEditBtn.style.display = 'inline';
-    submitBtn.textContent = 'Save changes';
-    formError.textContent = '';
-    loadDay();
-    addForm.scrollIntoView({behavior:'smooth', block:'nearest'});
-  }
-  function resetForm(){
-    editingId = null;
-    addForm.reset();
-    formTitleText.textContent = 'Add an activity';
-    cancelEditBtn.style.display = 'none';
-    submitBtn.textContent = 'Add to log';
-    formError.textContent = '';
-  }
-  cancelEditBtn.addEventListener('click', () => { resetForm(); loadDay(); });
-
-  addForm.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    formError.textContent = '';
-    const title = document.getElementById('fTitle').value.trim();
-    const category = document.getElementById('fCat').value;
-    const start = document.getElementById('fStart').value;
-    const end = document.getElementById('fEnd').value;
-    const notes = document.getElementById('fNotes').value.trim();
-
-    if(!title){ formError.textContent = 'Give this activity a short description.'; return; }
-    if(!start || !end){ formError.textContent = 'Set a start and end time.'; return; }
-
-    const key = fmtKey(selectedDate);
-    let entries = [];
-    try{
-      const res = await window.storage.get(`activities:${key}`, false);
-      if(res && res.value) entries = JSON.parse(res.value);
-    }catch(e){ entries = []; }
-
-    if(editingId){
-      entries = entries.map(e => e.id === editingId ? {...e, title, category, start, end, notes} : e);
-    }else{
-      entries.push({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
-        title, category, start, end, notes
-      });
-    }
-
-    try{
-      await saveDayEntries(key, entries);
-      statusMsg.textContent = editingId ? 'Changes saved.' : 'Saved to your log.';
-      resetForm();
-      await renderCalendar();
-      loadDay();
-    }catch(e){
-      formError.textContent = 'Could not save — check your connection and try again.';
-    }
-  });
-
-  // ---------- export ----------
-  document.getElementById('exportBtn').addEventListener('click', async () => {
-    statusMsg.textContent = 'Preparing export…';
-    try{
-      const res = await window.storage.list('activities:', false);
-      const bundle = { categories, settings, days: {} };
-      if(res && res.keys){
-        for(const k of res.keys){
-          const r = await window.storage.get(k, false);
-          if(r && r.value){ bundle.days[k.replace('activities:','')] = JSON.parse(r.value); }
-        }
-      }
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], {type:'application/json'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'daylog-export.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      statusMsg.textContent = 'Export downloaded.';
-    }catch(e){
-      statusMsg.textContent = 'Export failed — try again.';
-    }
-  });
-
-  document.getElementById('prevMonth').addEventListener('click', () => {
-    viewMonth--;
-    if(viewMonth < 0){ viewMonth = 11; viewYear--; }
-    renderCalendar();
-  });
-  document.getElementById('nextMonth').addEventListener('click', () => {
-    viewMonth++;
-    if(viewMonth > 11){ viewMonth = 0; viewYear++; }
-    renderCalendar();
-  });
-
-  // init
-  async function init(){
-    renderTodayStamp();
-    renderRailHours();
-    await loadSettings();
-    await loadCategories();
-    await renderCalendar();
-    await loadDay();
-    try{
-      const res = await window.storage.get('stopwatch_active', false);
-      if(res && res.value){
-        stopwatchBtn.classList.add('active');
-        stopwatchBtn.querySelector('.sw-launch-sub').textContent = 'Tracking now';
-      }
-    }catch(e){}
-  }
-  init();
-})();
+// Installable PWA setup: service worker enables offline app shell and push notifications.
+let deferredInstallPrompt=null;
+const installButton=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installButton.style.display='grid'});
+installButton.addEventListener('click',async()=>{if(!deferredInstallPrompt){alert('To install: open your browser menu and choose “Install app” or “Add to Home screen”.');return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.style.display='none'});
+window.addEventListener('appinstalled',()=>{installButton.style.display='none'});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker registration failed',err)));
+}
 </script>
-</body>
-</html>
+</body></html>
