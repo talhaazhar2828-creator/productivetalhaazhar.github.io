@@ -1,217 +1,2090 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090909">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>Dotday — Focus & Tasks</title>
-<style>
-:root{--bg:#f6f6f3;--paper:#fff;--ink:#292b2b;--muted:#858987;--line:#eceeeb;--red:#e45b5b;--red2:#fff0ef;--green:#4d9a77;--shadow:0 20px 60px #252a2417}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#efefeb,#fafaf8 50%,#f2efed);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:24px}
-.phone{width:min(100%,430px);height:min(900px,calc(100vh - 48px));min-height:650px;background:var(--bg);border:8px solid #d9d9d5;border-radius:42px;box-shadow:0 28px 90px #171a1726;overflow:hidden;position:relative;display:flex;flex-direction:column}
-.status{height:25px;display:flex;justify-content:space-between;align-items:center;padding:4px 22px 0;font-size:11px;font-weight:700;color:#646a66;flex-shrink:0}
-.topbar{padding:12px 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:850;font-size:19px;letter-spacing:-.7px}.logo{width:29px;height:29px;border-radius:10px;background:var(--red);color:white;display:grid;place-items:center;font-size:16px;box-shadow:0 4px 10px #e45b5b45}
-.iconbtn{border:1px solid var(--line);background:white;border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:#606663;font-size:16px;cursor:pointer}
-.quote{margin:4px 16px 13px;padding:12px 14px;background:#fff;border:1px solid #f0e5e3;border-radius:16px;position:relative;overflow:hidden}
-.quote:after{content:"";position:absolute;right:-7px;top:-12px;width:68px;height:68px;border:2px dotted #edb0ab;border-radius:50%}
-.quote small{color:var(--red);font-size:9px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}.quote p{font-size:12px;line-height:1.45;margin:5px 25px 0 0;color:#555c58;font-weight:600}
-.content{flex:1;overflow:auto;padding:0 16px 90px;scrollbar-width:thin}
-.greeting{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 2px 13px}.greeting h1{font-size:22px;letter-spacing:-.8px;margin:0}.greeting p{font-size:11px;color:var(--muted);margin:4px 0 0}
-.datepill{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:10px;font-weight:750}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:11px 10px}.stat b{display:block;font-size:19px;letter-spacing:-.5px}.stat span{font-size:9px;color:var(--muted);font-weight:700}
-.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 9px}.sectionhead h2{font-size:13px;margin:0;letter-spacing:-.2px}.subtle{font-size:10px;color:var(--muted)}
-.card{background:white;border:1px solid var(--line);border-radius:17px;padding:13px;margin-bottom:10px}
-.quick{display:flex;gap:8px}.quick input{flex:1;min-width:0;border:1px solid var(--line);background:#fafaf9;border-radius:12px;padding:11px;font:inherit;font-size:12px;outline:none}.primary{border:0;background:var(--red);color:white;border-radius:12px;padding:0 14px;font-weight:750;font-size:12px;cursor:pointer;box-shadow:0 5px 12px #e45b5b26}.soft{border:1px solid #f1d8d5;background:var(--red2);color:#c64e4e;border-radius:11px;padding:8px 11px;font-size:10px;font-weight:750;cursor:pointer}
-.task{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid #f1f2ef}.task:last-child{border-bottom:0}.check{appearance:none;width:18px;height:18px;border:1.5px solid #d6d9d5;border-radius:6px;margin:1px 0 0;flex-shrink:0;cursor:pointer;position:relative}.check:checked{background:var(--green);border-color:var(--green)}.check:checked:after{content:"✓";position:absolute;color:#fff;font-size:12px;left:3px;top:-1px;font-weight:800}
-.taskmain{flex:1;min-width:0}.tasktitle{font-size:12px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}.done .tasktitle{text-decoration:line-through;color:#a1a6a1}.taskmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.chip{font-size:9px;color:#777e79;background:#f3f4f1;border-radius:6px;padding:3px 6px}.chip.red{color:#c44e4e;background:#fff0ef}.taskactions{display:flex;gap:4px}.mini{border:0;background:transparent;color:#929894;padding:3px 5px;cursor:pointer;font-size:13px}
-.nav{position:absolute;bottom:0;left:0;right:0;height:69px;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 8px 10px;z-index:5}.nav button{border:0;background:none;color:#9a9f9b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;font-weight:700;cursor:pointer;border-radius:12px}.nav button .ni{font-size:17px}.nav button.active{color:var(--red);background:#fff4f2}
-.page{display:none}.page.active{display:block}
-.folderrow{display:flex;align-items:center;justify-content:space-between;padding:11px 3px;border-bottom:1px solid #f0f1ee}.folderrow:last-child{border:0}.foldername{font-size:12px;font-weight:750}.foldercount{font-size:10px;color:var(--muted)}
-.taglist{display:flex;flex-wrap:wrap;gap:7px}.tagbutton{border:1px solid #f0d9d6;background:#fff7f6;color:#bd5550;border-radius:20px;padding:7px 10px;font-size:10px;cursor:pointer}
-.calendarhead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}.calendarhead strong{font-size:14px}.calendargrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.weekday{text-align:center;color:#9a9f9b;font-size:9px;padding:5px 0}.day{height:43px;border:1px solid transparent;background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;cursor:pointer}.day.muted{color:#c4c8c3;background:#fafaf8}.day.selected{background:var(--red2);border-color:#f2b8b2;color:#c54c4c;font-weight:800}.dot{width:4px;height:4px;border-radius:50%;background:var(--red)}
-.timerdisplay{text-align:center;padding:23px 10px 16px}.timerlabel{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.4px;text-transform:uppercase}.time{font-size:55px;font-weight:800;letter-spacing:-3px;margin:7px 0 3px;font-variant-numeric:tabular-nums}.timerhint{font-size:10px;color:var(--muted)}
-.timercontrols{display:flex;justify-content:center;gap:9px;margin:8px 0 15px}.timercontrols button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 17px;font-weight:750;font-size:11px;cursor:pointer}.timercontrols .primary{background:var(--red);color:white;border:0}
-.focus{border:1px dashed #e8b3ae;background:#fff7f5;border-radius:16px;padding:13px;margin:10px 0}.focus h3{font-size:12px;margin:0 0 5px}.focus p{font-size:10px;line-height:1.5;color:#777;margin:0 0 9px}
-.focus-alert{animation:flash .45s infinite alternate!important;background:#ff3333!important;color:#fff!important}@keyframes flash{from{box-shadow:0 0 0 #ff000000}to{box-shadow:0 0 28px #ff0000aa}}
-.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:10px;color:#727975;font-weight:750}.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:12px;background:#fcfcfb;outline:none;width:100%}.field textarea{min-height:68px;resize:vertical}
-.modalback{position:absolute;inset:0;background:#24272470;z-index:10;display:none;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{width:100%;max-height:88%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:19px 19px 30px;box-shadow:0 -10px 50px #0002}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modalhead h2{font-size:16px;margin:0}.close{border:0;background:#f3f4f1;border-radius:9px;width:29px;height:29px;cursor:pointer}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{width:100%;padding:12px;margin-top:8px}
-.empty{text-align:center;color:#9ba19c;padding:20px 8px;font-size:11px}.smallnote{font-size:9px;color:#9a9f9b;line-height:1.5}
-@media(max-width:500px){body{padding:0;background:var(--bg)}.phone{width:100%;height:100dvh;min-height:600px;border:0;border-radius:0;box-shadow:none}.status{padding-top:max(4px,env(safe-area-inset-top))}.nav{padding-bottom:max(10px,env(safe-area-inset-bottom));height:calc(69px + env(safe-area-inset-bottom))}.content{padding-bottom:105px}}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Nothing Task — Minimal Productivity</title>
 
-/* NOTHING-INSPIRED MONOCHROME + RED / PIXEL 7 CANVAS */
-:root{--bg:#090909;--paper:#111;--ink:#f4f4f2;--muted:#929292;--line:#292929;--red:#ff3434;--red2:#251010;--green:#ff3434;--shadow:none;color-scheme:dark}
-html,body{width:100%;height:100%;min-height:100%;background:#090909;color:var(--ink)}
-body{padding:0;display:flex;align-items:center;justify-content:center;background:#090909}
-.phone{width:min(412px,100vw);height:min(915px,100dvh);min-height:0;background:var(--bg);border:0;border-radius:0;box-shadow:none;overflow:hidden}
-.status{color:#c8c8c8;background:#090909}
-.topbar{background:#090909}
-.brand{color:#f5f5f5;letter-spacing:-.8px}.logo{background:#ff3434;color:#090909;box-shadow:none;border-radius:50%;font-weight:950}
-.iconbtn{background:#111;border:1px solid #303030;color:#eee}
-.quote{background:#101010;border:1px solid #292929;border-radius:12px;margin:4px 14px 13px}
-.quote:after{border:2px dotted #ff3434;opacity:.75}
-.quote small{color:#ff4545}.quote p{color:#e2e2e2}
-.content{background:#090909;scrollbar-color:#383838 #090909}
-.greeting h1{color:#fff}.greeting p,.subtle,.timerhint,.smallnote{color:#969696}
-.datepill,.stat,.card{background:#111;border:1px solid #292929;color:#f4f4f4;border-radius:12px}
-.stat b{color:#fff}.stat span{color:#999}
-.sectionhead h2{color:#f5f5f5}
-.quick input,.field input,.field select,.field textarea{background:#0b0b0b;border:1px solid #333;color:#fff;border-radius:9px}
-.quick input::placeholder,.field input::placeholder,.field textarea::placeholder{color:#777}
-.primary{background:#ff3434;color:#fff;box-shadow:none;border-radius:8px}
-.soft{background:#1b1010;border:1px solid #662222;color:#ff5b5b;border-radius:8px}
-.task{border-bottom:1px solid #292929}.tasktitle{color:#f2f2f2}.done .tasktitle{color:#777}
-.check{background:#0b0b0b;border-color:#696969;border-radius:4px}.check:checked{background:#ff3434;border-color:#ff3434}
-.chip{background:#202020;color:#bcbcbc;border-radius:4px}.chip.red{background:#2a1010;color:#ff7777}
-.mini{color:#aaa}.nav{background:#090909ed;border-top:1px solid #292929;backdrop-filter:blur(14px)}
-.nav button{color:#777}.nav button.active{color:#ff4545;background:#211010}.nav button .ni{font-size:18px}
-.folderrow{border-bottom:1px solid #292929}.foldername{color:#eee}.foldercount{color:#999}
-.tagbutton{background:#1b1010;border:1px solid #652222;color:#ff6666;border-radius:5px}
-.weekday{color:#888}.day{background:#111;color:#eee;border-radius:7px}.day.muted{background:#0c0c0c;color:#555}.day.selected{background:#2a1010;border-color:#ff3434;color:#ff6a6a}.dot{background:#ff3434}
-.timercontrols button{background:#151515;border:1px solid #333;color:#eee;border-radius:8px}.timercontrols .primary{background:#ff3434;color:#fff;border:0}
-.timerdisplay .time{color:#fff}.timerlabel{color:#ff5555}
-.focus{background:#180d0d;border:1px dotted #ff3434;border-radius:10px}.focus p{color:#aaa}.focus h3{color:#fff}
-.modalback{background:#000b}.modal{background:#111;border:1px solid #333;border-bottom:0;border-radius:18px 18px 0 0;color:#fff}.modalhead h2{color:#fff}.close{background:#222;color:#fff}
-.field label{color:#bbb}.empty{color:#777}
-/* subtle Nothing-style dot matrix detail */
-.quote small:before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;border-radius:50%;background:#ff3434;box-shadow:9px 0 #ff3434,18px 0 #ff3434;opacity:.8}
-@media(max-width:500px){body{padding:0;background:#090909}.phone{width:100vw;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}.status{padding-top:max(4px,env(safe-area-inset-top))}.nav{padding-bottom:max(10px,env(safe-area-inset-bottom));height:calc(69px + env(safe-area-inset-bottom))}.content{padding-bottom:105px}}
+  <!-- Clean Modern Typography: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 
-</style>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            surface: {
+              base: '#09090B',
+              card: '#121215',
+              elevated: '#18181C',
+              border: '#232329',
+              crimson: '#EF4444',
+              accent: '#FF2A2A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #050507;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Subtle Nothing OS Dotted Background inside Screen */
+    .dot-canvas {
+      background-color: #09090B;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    /* Sleek Google Pixel 7 Frame */
+    .pixel7-chassis {
+      position: relative;
+      width: 100%;
+      max-width: 416px;
+      height: 868px;
+      max-height: 92vh;
+      background: linear-gradient(145deg, #27272A, #121214 45%, #1E1E22);
+      border-radius: 48px;
+      padding: 11px;
+      box-shadow:
+        0 0 0 1.5px #323238,
+        0 30px 80px rgba(0, 0, 0, 0.9),
+        0 0 50px rgba(239, 68, 68, 0.06);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Pixel 7 Physical Side Buttons */
+    .pixel7-chassis::before {
+      content: '';
+      position: absolute;
+      right: -3.5px;
+      top: 170px;
+      width: 3.5px;
+      height: 44px;
+      background: #3F3F46;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .pixel7-chassis::after {
+      content: '';
+      position: absolute;
+      right: -3.5px;
+      top: 236px;
+      width: 3.5px;
+      height: 84px;
+      background: #3F3F46;
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* Fullscreen Mode */
+    .pixel7-chassis.frameless {
+      max-width: 100vw;
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+    .pixel7-chassis.frameless::before,
+    .pixel7-chassis.frameless::after,
+    .pixel7-chassis.frameless .pixel-camera-cutout {
+      display: none;
+    }
+    .pixel7-chassis.frameless .pixel7-screen {
+      border-radius: 0;
+    }
+
+    @media (max-width: 480px) {
+      .pixel7-chassis {
+        max-width: 100vw;
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .pixel7-chassis::before,
+      .pixel7-chassis::after,
+      .desktop-frame-controls {
+        display: none !important;
+      }
+      .pixel7-screen {
+        border-radius: 0 !important;
+      }
+    }
+
+    .pixel7-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: #09090B;
+      border-radius: 38px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Minimal Scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+    }
+
+    /* Crimson Flashing Focus Breach Alert */
+    @keyframes crimsonAlarmFlash {
+      0%, 100% {
+        background-color: rgba(220, 38, 38, 0.96);
+      }
+      50% {
+        background-color: rgba(24, 5, 5, 0.97);
+      }
+    }
+
+    .focus-breach-flash {
+      animation: crimsonAlarmFlash 0.6s infinite ease-in-out;
+    }
+
+    /* Crisp Custom Checkbox */
+    .clean-check {
+      appearance: none;
+      width: 21px;
+      height: 21px;
+      border: 1.5px solid #3F3F46;
+      border-radius: 7px;
+      background: #09090B;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .clean-check:hover {
+      border-color: #EF4444;
+    }
+    .clean-check:checked {
+      background: #EF4444;
+      border-color: #EF4444;
+    }
+    .clean-check:checked::after {
+      content: '';
+      position: absolute;
+      left: 6.5px;
+      top: 2.5px;
+      width: 5px;
+      height: 10px;
+      border: solid #FFFFFF;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    /* Clean Toggle Switch */
+    .toggle-pill {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      background: #27272A;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+    .toggle-pill.active {
+      background: #EF4444;
+    }
+    .toggle-pill::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+    .toggle-pill.active::after {
+      transform: translateX(18px);
+    }
+
+    /* Dark Date & Time Inputs */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) opacity(0.7);
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body>
-<div class="phone" id="app">
-  <div class="status"><span id="clock">9:41</span><span>● ● ●　▰</span></div>
-  <header class="topbar"><div class="brand"><span class="logo">✳</span> dotday<span style="color:var(--red)">.</span></div><div style="display:flex;gap:7px"><button class="iconbtn" id="installBtn" title="Install app" style="font-size:10px;width:auto;padding:0 9px;display:none">＋ Install</button><button class="iconbtn" id="settingsBtn" title="Settings">⚙</button></div></header>
-  <div class="quote"><small>✦ A little reminder</small><p id="quoteText">Small steps every day add up to remarkable results.</p></div>
-  <main class="content">
-    <section class="page active" id="homePage">
-      <div class="greeting"><div><h1 id="greeting">Good morning ✨</h1><p>Make today count, one task at a time.</p></div><div class="datepill" id="todayLabel"></div></div>
-      <div class="stats"><div class="stat"><b id="todoCount">0</b><span>TO DO</span></div><div class="stat"><b id="doneCount">0</b><span>COMPLETED</span></div><div class="stat"><b id="focusCount">0m</b><span>FOCUS TIME</span></div></div>
-      <div class="sectionhead"><h2>Quick add</h2><span class="subtle">Get it out of your head</span></div>
-      <div class="card"><div class="quick"><input id="quickTitle" placeholder="What needs to get done?"><button class="primary" id="quickAdd">＋ Add</button></div></div>
-      <div class="sectionhead"><h2>Today's tasks</h2><button class="soft" id="openAllTasks">View all →</button></div>
-      <div class="card" id="todayTasks"></div>
-      <div class="sectionhead"><h2>Quick focus</h2><span class="subtle">One thing at a time</span></div>
-      <div class="card" style="display:flex;align-items:center;justify-content:space-between"><div><b style="font-size:12px">Pomodoro session</b><div class="subtle" style="margin-top:4px">25 min focus · 5 min break</div></div><button class="primary" id="goFocus">Start focus →</button></div>
-    </section>
-    <section class="page" id="tasksPage">
-      <div class="greeting"><div><h1>My tasks</h1><p>Organize your thoughts into action.</p></div><button class="primary" id="newTaskBtn" style="padding:10px 13px">＋ Task</button></div>
-      <div class="quick" style="margin-bottom:10px"><input id="taskSearch" placeholder="Search tasks, tags, descriptions…"></div>
-      <div class="sectionhead"><h2 id="taskListTitle">All tasks</h2><span class="subtle" id="taskTotal"></span></div>
-      <div class="card" id="allTasks"></div>
-      <div class="sectionhead"><h2>Folders</h2><button class="soft" id="addFolder">＋ New folder</button></div>
-      <div class="card" id="folderList"></div>
-      <div class="sectionhead"><h2>Tags & hashtags</h2><span class="subtle">Tap to filter</span></div>
-      <div class="card"><div class="taglist" id="tagList"></div></div>
-    </section>
-    <section class="page" id="calendarPage">
-      <div class="greeting"><div><h1>Calendar</h1><p>See what your days look like.</p></div></div>
-      <div class="card"><div class="calendarhead"><button class="iconbtn" id="prevMonth">‹</button><strong id="monthTitle"></strong><button class="iconbtn" id="nextMonth">›</button></div><div class="calendargrid" id="calendarGrid"></div></div>
-      <div class="sectionhead"><h2 id="selectedDateTitle">Selected day</h2><button class="soft" id="addOnDate">＋ Add task</button></div>
-      <div class="card" id="dateTasks"></div>
-    </section>
-    <section class="page" id="focusPage">
-      <div class="greeting"><div><h1>Focus studio</h1><p>Protect your attention. Make progress.</p></div></div>
-      <div class="card">
-        <div class="timerdisplay"><div class="timerlabel" id="timerMode">Pomodoro · Focus</div><div class="time" id="timerDisplay">25:00</div><div class="timerhint" id="timerHint">Ready when you are</div></div>
-        <div class="timercontrols"><button id="timerReset">Reset</button><button class="primary" id="timerStart">Start</button><button id="timerSkip">Skip</button></div>
-        <div class="row2"><div class="field"><label>Focus (minutes)</label><input id="focusMinutes" type="number" min="1" max="180" value="25"></div><div class="field"><label>Break (minutes)</label><input id="breakMinutes" type="number" min="1" max="60" value="5"></div></div>
-        <div class="field"><label>Working on</label><select id="focusTask"><option value="">Choose a task (optional)</option></select></div>
-      </div>
-      <div class="sectionhead"><h2>Task stopwatch</h2><span class="subtle">Track time without a deadline</span></div>
-      <div class="card"><div class="field"><label>Choose task</label><select id="stopwatchTask"><option value="">Select a task</option></select></div><div class="timerdisplay" style="padding:8px"><div class="time" style="font-size:38px" id="stopwatchDisplay">00:00:00</div><div class="timerhint">Elapsed time is saved to the task</div></div><div class="timercontrols"><button id="stopwatchReset">Reset</button><button class="primary" id="stopwatchStart">Start stopwatch</button><button id="stopwatchStop">Stop & save</button></div></div>
-      <div class="focus"><h3>📵 Phone-down Focus Mode</h3><p>Enable this while a Pomodoro is running. Put your phone face-down to stay focused. If supported, lifting or moving the phone pauses the session and flashes the screen red as a gentle nudge. Motion sensor access varies by browser.</p><button class="soft" id="motionEnable">Enable motion detection</button> <span class="smallnote" id="motionStatus">Not enabled</span></div>
-    </section>
-    <section class="page" id="tagsPage">
-      <div class="greeting"><div><h1 id="filteredTitle">Tag explorer</h1><p>Every task connected to this label.</p></div></div>
-      <div class="card"><div class="taglist" id="explorerTags"></div></div>
-      <div class="sectionhead"><h2>Matching tasks</h2></div><div class="card" id="filteredTasks"></div>
-    </section>
-  </main>
-  <nav class="nav">
-    <button class="active" data-page="homePage"><span class="ni">⌂</span>Home</button>
-    <button data-page="tasksPage"><span class="ni">▤</span>Tasks</button>
-    <button data-page="calendarPage"><span class="ni">▦</span>Calendar</button>
-    <button data-page="focusPage"><span class="ni">◷</span>Focus</button>
-    <button data-page="tagsPage"><span class="ni">#</span>Tags</button>
-  </nav>
-  <div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><h2 id="modalTitle">New task</h2><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-const today=()=>new Date().toISOString().slice(0,10);
-const uid=()=>Math.random().toString(36).slice(2,10);
-const quotes=[
-"Small steps every day add up to remarkable results.","You don't have to see the whole staircase. Just take the first step.","The secret of getting ahead is getting started.","Focus on progress, not perfection.","Your future is created by what you do today, not tomorrow.","It always seems impossible until it's done.","One focused hour can change the shape of your day.","Great things are done by a series of small things brought together.","Start where you are. Use what you have. Do what you can.","Action is the foundational key to all success.","Don't count the days. Make the days count.","A little progress each day adds up to big results.","You are capable of more than you think.","Discipline is choosing what you want most over what you want now.","The way to get started is to quit talking and begin doing.","Breathe. Begin again. Keep going.","Make space for what matters.","Done is better than perfect.","Dreams don't work unless you do.","Every accomplishment starts with the decision to try."
-];
-let state=JSON.parse(localStorage.getItem('dotday_state')||'null')||{tasks:[],folders:['Personal','Study','Work'],focusSeconds:0,settings:{sound:null}};
-function save(){localStorage.setItem('dotday_state',JSON.stringify(state));renderAll()}
-function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function dateFmt(d){if(!d)return '';return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}
-function taskTags(t){return (t.tags||[]).map(x=>x.trim().replace(/^#/,'')).filter(Boolean)}
-function taskRow(t){let tags=taskTags(t).map(x=>`<span class="chip">#${escapeHtml(x)}</span>`).join('');return `<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}',this.checked)"><div class="taskmain"><div class="tasktitle">${escapeHtml(t.title)}</div><div class="taskmeta">${t.date?`<span class="chip ${t.date<today()&&!t.done?'red':''}">◷ ${dateFmt(t.date)}</span>`:''}${t.reminder?'<span class="chip red">🔔 Reminder</span>':''}${t.folder?`<span class="chip">▣ ${escapeHtml(t.folder)}</span>`:''}${t.elapsed?`<span class="chip">⏱ ${formatTime(t.elapsed)}</span>`:''}${tags}</div></div><div class="taskactions"><button class="mini" title="Edit" onclick="editTask('${t.id}')">✎</button><button class="mini" title="Delete" onclick="deleteTask('${t.id}')">×</button></div></div>`}
-function listHtml(arr){return arr.length?arr.map(taskRow).join(''):'<div class="empty">Nothing here yet. Add a task to get started ✨</div>'}
-function toggleTask(id,v){let t=state.tasks.find(x=>x.id===id);if(t){t.done=v;save()}}
-function deleteTask(id){if(confirm('Delete this task?')){state.tasks=state.tasks.filter(x=>x.id!==id);save()}}
-function editTask(id){openTaskModal(state.tasks.find(x=>x.id===id))}
-function formatTime(s){s=Math.floor(s||0);let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':')}
-function renderAll(){let pending=state.tasks.filter(t=>!t.done);$('todoCount').textContent=pending.length;$('doneCount').textContent=state.tasks.filter(t=>t.done).length;$('focusCount').textContent=Math.floor(state.focusSeconds/60)+'m';$('todayTasks').innerHTML=listHtml(state.tasks.filter(t=>t.date===today()).sort((a,b)=>(a.reminderAt||'').localeCompare(b.reminderAt||'')));$('allTasks').innerHTML=listHtml(filteredTaskData());$('taskTotal').textContent=state.tasks.length+' total';renderFolders();renderTags();renderCalendar();refreshTaskSelects()}
-function filteredTaskData(){let q=($('taskSearch')?.value||'').toLowerCase();return state.tasks.filter(t=>[t.title,t.description,t.folder,...taskTags(t)].join(' ').toLowerCase().includes(q))}
-function renderFolders(){let counts=state.folders.map(f=>({f,n:state.tasks.filter(t=>t.folder===f).length}));$('folderList').innerHTML=counts.length?counts.map(x=>`<div class="folderrow"><span class="foldername">📁 ${escapeHtml(x.f)}</span><span class="foldercount">${x.n} tasks <button class="mini" onclick="filterFolder('${escapeHtml(x.f)}')">Open →</button></span></div>`).join(''):'<div class="empty">Create a folder to organize tasks.</div>'}
-function renderTags(){let tags=[...new Set(state.tasks.flatMap(taskTags))].sort();$('tagList').innerHTML=tags.length?tags.map(t=>`<button class="tagbutton" onclick="showTag('${escapeHtml(t)}')">#${escapeHtml(t)}</button>`).join(''):'<span class="smallnote">Tags you add to tasks will appear here automatically.</span>';$('explorerTags').innerHTML=tags.map(t=>`<button class="tagbutton" onclick="showTag('${escapeHtml(t)}')">#${escapeHtml(t)}</button>`).join('')}
-function showTag(tag){$('filteredTitle').textContent='#'+tag;$('filteredTasks').innerHTML=listHtml(state.tasks.filter(t=>taskTags(t).includes(tag)));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='tagsPage'));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='tagsPage'))}
-function filterFolder(folder){$('taskListTitle').textContent=folder;$('allTasks').innerHTML=listHtml(state.tasks.filter(t=>t.folder===folder));goPage('tasksPage')}
-function goPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='calendarPage')renderCalendar()}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>goPage(b.dataset.page));
-$('openAllTasks').onclick=() => goPage('tasksPage');$('goFocus').onclick=()=>goPage('focusPage');
-function openTaskModal(task=null,preDate=''){let t=task||{};$('modalTitle').textContent=task?'Edit task':'Create a task';$('modalBody').innerHTML=`<div class="field"><label>Task name *</label><input id="fTitle" maxlength="120" placeholder="e.g. Finish assignment" value="${escapeHtml(t.title||'')}"></div><div class="field"><label>Description</label><textarea id="fDesc" placeholder="Add details, notes or steps…">${escapeHtml(t.description||'')}</textarea></div><div class="row2"><div class="field"><label>Folder</label><select id="fFolder"><option value="">No folder</option>${state.folders.map(f=>`<option ${t.folder===f?'selected':''}>${escapeHtml(f)}</option>`).join('')}</select></div><div class="field"><label>Due date</label><input id="fDate" type="date" value="${t.date||preDate||''}"></div></div><div class="field"><label>Tags / hashtags (comma separated)</label><input id="fTags" placeholder="study, urgent, ideas" value="${escapeHtml(taskTags(t).join(', '))}"></div><div class="field"><label><input type="checkbox" id="fRemind" style="width:auto" ${t.reminder?'checked':''}> Set a reminder for this task</label></div><div class="row2"><div class="field"><label>Reminder date</label><input id="fRemDate" type="date" value="${t.reminderAt?.slice(0,10)||t.date||preDate||today()}"></div><div class="field"><label>Reminder time</label><input id="fRemTime" type="time" value="${t.reminderAt?.slice(11,16)||'09:00'}"></div></div><div class="smallnote">Reminders use your device's notification permission. Keep this app open for reliable in-page reminders.</div><button class="primary full" id="saveTask">${task?'Save changes':'Create task'}</button>`;
-$('modalBack').classList.add('show');$('saveTask').onclick=()=>{let title=$('fTitle').value.trim();if(!title){$('fTitle').focus();return}let reminder=$('fRemind').checked;let obj={id:t.id||uid(),title,description:$('fDesc').value.trim(),folder:$('fFolder').value,date:$('fDate').value,tags:$('fTags').value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean),reminder,reminderAt:reminder?$('fRemDate').value+'T'+$('fRemTime').value:'',done:t.done||false,elapsed:t.elapsed||0,notified:t.notified||false};let i=state.tasks.findIndex(x=>x.id===obj.id);if(i>=0)state.tasks[i]=obj;else state.tasks.push(obj);$('modalBack').classList.remove('show');save();if(reminder)requestNotificationPermission()}}
-function closeModal(){$('modalBack').classList.remove('show')}$('closeModal').onclick=closeModal;$('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal()};
-$('newTaskBtn').onclick=()=>openTaskModal();$('addOnDate').onclick=()=>openTaskModal(null,selectedDate);
-$('quickAdd').onclick=()=>{let v=$('quickTitle').value.trim();if(!v)return;state.tasks.push({id:uid(),title:v,description:'',folder:'',date:today(),tags:[],reminder:false,done:false,elapsed:0});$('quickTitle').value='';save()};$('quickTitle').addEventListener('keydown',e=>{if(e.key==='Enter')$('quickAdd').click()});
-$('taskSearch').oninput=()=>{$('allTasks').innerHTML=listHtml(filteredTaskData())};
-$('addFolder').onclick=()=>{let f=prompt('Name your new folder');if(f&&f.trim()&&!state.folders.includes(f.trim())){state.folders.push(f.trim());save()}};
-let selectedDate=today(),calMonth=new Date();function renderCalendar(){let y=calMonth.getFullYear(),m=calMonth.getMonth();$('monthTitle').textContent=calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});let first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),out=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let has=state.tasks.some(t=>t.date===iso);out+=`<button class="day ${d.getMonth()!==m?'muted':''} ${iso===selectedDate?'selected':''}" onclick="selectDate('${iso}')">${d.getDate()}${has?'<i class="dot"></i>':''}</button>`} $('calendarGrid').innerHTML=out;$('selectedDateTitle').textContent=new Date(selectedDate+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});$('dateTasks').innerHTML=listHtml(state.tasks.filter(t=>t.date===selectedDate))}
-function selectDate(d){selectedDate=d;calMonth=new Date(d+'T12:00:00');renderCalendar()}$('prevMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);renderCalendar()};
-function refreshTaskSelects(){let opts='<option value="">Choose a task (optional)</option>'+state.tasks.filter(t=>!t.done).map(t=>`<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');let old=$('focusTask').value;$('focusTask').innerHTML=opts;$('focusTask').value=old;let sw='<option value="">Select a task</option>'+state.tasks.map(t=>`<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');let oldsw=$('stopwatchTask').value;$('stopwatchTask').innerHTML=sw;$('stopwatchTask').value=oldsw}
-let pomo={running:false,mode:'focus',remaining:1500,interval:null};function updatePomo(){ $('timerDisplay').textContent=formatTimer(pomo.remaining);$('timerMode').textContent='Pomodoro · '+(pomo.mode==='focus'?'Focus':'Break');$('timerHint').textContent=pomo.running?'Stay with this one thing.': 'Ready when you are';$('timerStart').textContent=pomo.running?'Pause':'Start'}
-function formatTimer(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function setPomoMode(mode){pomo.mode=mode;pomo.remaining=(mode==='focus'?Number($('focusMinutes').value)||25:Number($('breakMinutes').value)||5)*60;updatePomo()}
-function stopPomo(){clearInterval(pomo.interval);pomo.interval=null;pomo.running=false;updatePomo()}
-$('timerStart').onclick=()=>{if(pomo.running){stopPomo();return}pomo.running=true;updatePomo();pomo.interval=setInterval(()=>{pomo.remaining--;if(pomo.mode==='focus')state.focusSeconds++;if(pomo.remaining<=0){stopPomo();playAlert();notify('Pomodoro complete',pomo.mode==='focus'?'Great work! Take a short break.':'Break finished. Ready for another round?');setPomoMode(pomo.mode==='focus'?'break':'focus')}if(state.focusSeconds%15===0)localStorage.setItem('dotday_state',JSON.stringify(state));updatePomo()},1000)};
-$('timerReset').onclick=()=>{stopPomo();setPomoMode(pomo.mode)};$('timerSkip').onclick=()=>{stopPomo();setPomoMode(pomo.mode==='focus'?'break':'focus')};$('focusMinutes').onchange=()=>{if(!pomo.running&&pomo.mode==='focus')setPomoMode('focus')};$('breakMinutes').onchange=()=>{if(!pomo.running&&pomo.mode==='break')setPomoMode('break')};
-let sw={running:false,start:0,elapsed:0,interval:null};function renderSw(){let s=sw.elapsed+(sw.running?(Date.now()-sw.start)/1000:0);$('stopwatchDisplay').textContent=formatTime(s);$('stopwatchStart').textContent=sw.running?'Pause':'Start stopwatch'}
-$('stopwatchStart').onclick=()=>{if(sw.running){sw.elapsed+=(Date.now()-sw.start)/1000;sw.running=false;clearInterval(sw.interval)}else{if(!$('stopwatchTask').value){alert('Choose a task first.');return}sw.start=Date.now();sw.running=true;sw.interval=setInterval(renderSw,250)}renderSw()};
-$('stopwatchStop').onclick=()=>{if(!sw.running&&!sw.elapsed)return;let s=sw.elapsed+(sw.running?(Date.now()-sw.start)/1000:0),id=$('stopwatchTask').value,t=state.tasks.find(x=>x.id===id);if(t){t.elapsed=(t.elapsed||0)+Math.round(s);save()}sw.running=false;sw.elapsed=0;clearInterval(sw.interval);renderSw()};
-$('stopwatchReset').onclick=()=>{sw.running=false;sw.elapsed=0;clearInterval(sw.interval);renderSw()};
-let motionOn=false,faceDown=false;async function enableMotion(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){let p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw Error('Permission denied')}window.addEventListener('deviceorientation',onOrientation);window.addEventListener('devicemotion',onMotion);motionOn=true;$('motionStatus').textContent='Listening for phone movement';$('motionEnable').textContent='Motion detection enabled'}catch(e){$('motionStatus').textContent='Sensor unavailable — '+e.message}}
-function onOrientation(e){if(e.beta==null||e.gamma==null)return;let down=Math.abs(e.beta)>150&&Math.abs(e.gamma)<35;if(down&&!faceDown){faceDown=true;$('motionStatus').textContent='Phone-down detected';}else if(!down&&faceDown){faceDown=false;if(pomo.running){stopPomo();$('app').classList.add('focus-alert');$('motionStatus').textContent='Phone picked up — timer paused';setTimeout(()=>$('app').classList.remove('focus-alert'),3500)}}}
-function onMotion(e){/* Motion listener keeps sensor permission active on browsers that require it. */}
-$('motionEnable').onclick=enableMotion;
-function requestNotificationPermission(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}
-function notify(title,body){if('Notification'in window&&Notification.permission==='granted'){try{new Notification(title,{body,icon:''})}catch(e){}}}
-function playAlert(){try{if(state.settings.sound){let a=new Audio(state.settings.sound);a.play().catch(()=>beep())}else beep()}catch(e){beep()}}
-function beep(){try{let c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=740;g.gain.value=.12;o.start();o.stop(c.currentTime+.35)}catch(e){}}
-function checkReminders(){let now=new Date();state.tasks.forEach(t=>{if(t.reminder&&t.reminderAt&&!t.notified&&new Date(t.reminderAt)<=now){t.notified=true;notify('Task reminder: '+t.title,t.description||'It’s time to work on this task.');playAlert()}});localStorage.setItem('dotday_state',JSON.stringify(state))}
-setInterval(checkReminders,15000);
-$('settingsBtn').onclick=()=>{$('modalTitle').textContent='Settings';$('modalBody').innerHTML=`<div class="field"><label>Custom notification ringtone</label><input type="file" id="soundFile" accept="audio/*"></div><div class="smallnote">Choose an audio file from your device. It will be used for reminders and timer alerts on this device. Large files may exceed browser storage limits.</div><div class="field"><label>Notifications</label><button class="soft" id="askNotify">Enable browser notifications</button></div><button class="primary full" id="saveSettings">Save settings</button>`;$('modalBack').classList.add('show');$('askNotify').onclick=requestNotificationPermission;$('saveSettings').onclick=()=>{let f=$('soundFile').files[0];if(f){if(f.size>1500000){alert('Please choose an audio file under 1.5 MB.');return}let r=new FileReader();r.onload=()=>{state.settings.sound=r.result;save();closeModal()};r.readAsDataURL(f)}else closeModal()}};
-function init(){let q=quotes[Math.floor(Math.random()*quotes.length)];$('quoteText').textContent=q;let h=new Date().getHours();$('greeting').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' ✨';$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});renderAll();updatePomo();renderSw()}
-init();setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})},30000);
-</script>
+<body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-5 select-none">
 
-<script>
-// Installable PWA setup: service worker enables offline app shell and push notifications.
-let deferredInstallPrompt=null;
-const installButton=document.getElementById('installBtn');
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installButton.style.display='grid'});
-installButton.addEventListener('click',async()=>{if(!deferredInstallPrompt){alert('To install: open your browser menu and choose “Install app” or “Add to Home screen”.');return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.style.display='none'});
-window.addEventListener('appinstalled',()=>{installButton.style.display='none'});
-if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker registration failed',err)));
-}
-</script>
-</body></html>
+  <!-- Minimal Desktop Shell Controls -->
+  <div class="desktop-frame-controls mb-3.5 flex items-center gap-4 bg-[#121215]/90 border border-[#232329] px-4 py-1.5 rounded-full backdrop-blur-md z-30 text-xs text-zinc-400">
+    <span class="flex items-center gap-2 font-medium text-zinc-300">
+      <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
+      Pixel 7 Web APK
+    </span>
+    <span class="text-zinc-700">|</span>
+    <button onclick="toggleDeviceFrame()" class="hover:text-white transition flex items-center gap-1.5">
+      <i class="fa-solid fa-expand text-[11px]"></i>
+      <span id="frameToggleLabel">Fullscreen</span>
+    </button>
+    <span class="text-zinc-700">|</span>
+    <button onclick="openModal('pwaModal')" class="text-[#EF4444] hover:text-red-400 font-medium transition flex items-center gap-1.5">
+      <i class="fa-solid fa-download text-[11px]"></i> Install App
+    </button>
+  </div>
+
+  <!-- GOOGLE PIXEL 7 FRAME -->
+  <div id="pixelChassis" class="pixel7-chassis">
+    <div class="pixel7-screen dot-canvas">
+
+      <!-- Clean Pixel 7 Status Bar -->
+      <div class="w-full px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-medium text-zinc-400 shrink-0">
+        <span id="statusClock" class="font-mono text-zinc-200">01:35</span>
+        <div class="pixel-camera-cutout w-3.5 h-3.5 rounded-full bg-black border border-zinc-800 flex items-center justify-center">
+          <div class="w-1.5 h-1.5 rounded-full bg-zinc-900"></div>
+        </div>
+        <div class="flex items-center gap-2 text-[10px]">
+          <span class="text-[#EF4444] font-semibold">5G</span>
+          <i class="fa-solid fa-wifi"></i>
+          <i class="fa-solid fa-battery-three-quarters text-zinc-200"></i>
+        </div>
+      </div>
+
+      <!-- CLEAN TOP HEADER (Airy, Single-Row Navigation) -->
+      <header class="px-5 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleDrawer(true)" aria-label="Open Folders & Tags" class="w-10 h-10 rounded-2xl bg-[#121215] border border-[#232329] hover:border-zinc-600 flex items-center justify-center text-zinc-200 transition active:scale-95 relative">
+            <i class="fa-solid fa-bars text-sm"></i>
+            <span id="drawerTagCountBadge" class="hidden -top-1 -right-1 absolute w-4 h-4 rounded-full bg-[#EF4444] text-[10px] font-semibold text-white flex items-center justify-center">0</span>
+          </button>
+          <div>
+            <h1 class="font-display font-bold text-lg tracking-tight text-white flex items-center gap-1.5">
+              Nothing<span class="w-1.5 h-1.5 rounded-full bg-[#EF4444] inline-block"></span>
+            </h1>
+            <p id="activeContextSubtitle" class="text-xs text-zinc-500">All Tasks</p>
+          </div>
+        </div>
+
+        <button onclick="openModal('ringtoneModal')" title="Notification Ringtones" class="w-10 h-10 rounded-2xl bg-[#121215] border border-[#232329] hover:border-zinc-600 flex items-center justify-center text-zinc-300 hover:text-white transition relative">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span class="w-2 h-2 rounded-full bg-[#EF4444] absolute top-2.5 right-2.5"></span>
+        </button>
+      </header>
+
+      <!-- AIRY MOTIVATIONAL QUOTE CARD (Changes on Every Open) -->
+      <div class="px-5 pb-3 shrink-0">
+        <div class="bg-[#121215]/90 border border-[#232329] rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <p id="quoteText" class="text-xs text-zinc-200 leading-relaxed line-clamp-2">
+              "Discipline is choosing between what you want now and what you want most."
+            </p>
+            <p id="quoteAuthor" class="text-[11px] text-zinc-500 mt-1">— Abraham Lincoln</p>
+          </div>
+          <button onclick="loadFreshQuote(true)" title="New Quote" class="w-8 h-8 rounded-xl bg-[#18181C] hover:bg-[#222228] text-zinc-400 hover:text-[#EF4444] flex items-center justify-center transition shrink-0">
+            <i id="quoteRefreshIcon" class="fa-solid fa-rotate text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ACTIVE TAG FILTER CHIP (Only visible when filtering by hashtag) -->
+      <div id="activeFilterBanner" class="hidden px-5 pb-3 shrink-0">
+        <div class="bg-[#EF4444]/10 border border-[#EF4444]/30 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
+          <span class="text-zinc-300 flex items-center gap-2">
+            Tag filter: <span id="activeFilterLabel" class="font-semibold text-[#EF4444]">#tag</span>
+          </span>
+          <button onclick="clearTagFilter()" class="text-zinc-300 hover:text-white font-medium">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT AREA (Generous Spacing & Clean Cards) -->
+      <main class="flex-1 overflow-y-auto no-scrollbar px-5 pb-28">
+
+        <!-- ==================== 1. TASKS & FOLDERS VIEW ==================== -->
+        <section id="view-tasks" class="space-y-5">
+          <!-- Folder Selector Row -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+            <div id="folderPillList" class="flex items-center gap-2">
+              <!-- Populated dynamically -->
+            </div>
+            <button onclick="openModal('folderModal')" class="px-3 py-2 rounded-xl bg-[#121215] border border-dashed border-zinc-700 hover:border-[#EF4444] text-xs font-medium text-zinc-400 hover:text-white whitespace-nowrap transition flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-plus text-[10px]"></i> Folder
+            </button>
+          </div>
+
+          <!-- Clean Folder Header & Primary Add Button -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 id="currentFolderTitle" class="font-display font-semibold text-base text-white">All Tasks</h2>
+              <p id="currentFolderStats" class="text-xs text-zinc-500 mt-0.5">0 of 0 completed</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="deleteFolderBtn" onclick="deleteCurrentFolder()" class="hidden w-9 h-9 rounded-xl bg-[#121215] border border-[#232329] hover:border-[#EF4444] text-zinc-400 hover:text-[#EF4444] flex items-center justify-center transition" title="Delete Folder">
+                <i class="fa-regular fa-trash-can text-xs"></i>
+              </button>
+              <button onclick="openTaskModal()" class="px-4 py-2.5 rounded-xl bg-[#EF4444] hover:bg-red-500 text-white font-medium text-xs flex items-center gap-2 shadow-lg shadow-red-500/20 transition active:scale-95">
+                <i class="fa-solid fa-plus text-[11px]"></i> Add Task
+              </button>
+            </div>
+          </div>
+
+          <!-- Tasks List -->
+          <div id="tasksListContainer" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- ==================== 2. CALENDAR VIEW ==================== -->
+        <section id="view-calendar" class="hidden space-y-5 pt-1">
+          <div class="bg-[#121215] border border-[#232329] rounded-3xl p-4">
+            <div class="flex items-center justify-between mb-4">
+              <h2 id="calendarMonthYear" class="font-display font-semibold text-base text-white">December 2026</h2>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-xl bg-[#18181C] hover:bg-[#222228] text-zinc-300 flex items-center justify-center transition">
+                  <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <button onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-xl bg-[#18181C] hover:bg-[#222228] text-zinc-300 flex items-center justify-center transition">
+                  <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 text-center text-[11px] font-medium text-zinc-500 mb-2">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Selected Date Tasks -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs text-zinc-500">Scheduled on</span>
+                <h3 id="selectedCalendarDateLabel" class="font-display font-semibold text-sm text-white">2026-12-03</h3>
+              </div>
+              <button onclick="openTaskModalWithDate()" class="px-3.5 py-2 rounded-xl bg-[#121215] border border-[#232329] hover:border-[#EF4444] text-xs font-medium text-white flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-plus text-[#EF4444] text-[10px]"></i> Add Task
+              </button>
+            </div>
+            <div id="calendarDayTasks" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. POMODORO & PHONE-DOWN FOCUS MODE ==================== -->
+        <section id="view-pomodoro" class="hidden space-y-5 pt-1">
+          <!-- Clean Segmented Preset Switcher -->
+          <div class="grid grid-cols-3 gap-1.5 bg-[#121215] p-1.5 rounded-2xl border border-[#232329]">
+            <button onclick="setPomoPreset('work', 25)" id="pomoPreset-work" class="py-2 rounded-xl text-xs font-semibold bg-[#EF4444] text-white transition">Focus 25m</button>
+            <button onclick="setPomoPreset('short', 5)" id="pomoPreset-short" class="py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white transition">Short 5m</button>
+            <button onclick="setPomoPreset('long', 15)" id="pomoPreset-long" class="py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white transition">Long 15m</button>
+          </div>
+
+          <!-- Spacious Circular Timer Card -->
+          <div class="bg-[#121215] border border-[#232329] rounded-3xl p-6 flex flex-col items-center">
+            <div class="relative w-52 h-52 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="86" fill="none" stroke="#232329" stroke-width="5" stroke-dasharray="3 7" />
+                <circle id="pomoProgressRing" cx="100" cy="100" r="86" fill="none" stroke="#EF4444" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="540.35" stroke-dashoffset="0" class="transition-all duration-300" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="pomoStatusBadge" class="text-[11px] font-medium text-[#EF4444] uppercase tracking-wider mb-1">Ready</span>
+                <div id="pomoDisplay" class="font-mono font-semibold text-4xl text-white tracking-tight">25:00</div>
+                <div class="flex items-center gap-1.5 mt-2">
+                  <input type="number" id="customPomoMinutes" min="1" max="180" value="25" onchange="applyCustomPomoMinutes()"
+                    class="w-12 bg-[#18181C] border border-[#27272A] rounded-lg text-center text-xs font-mono text-zinc-300 py-1 focus:outline-none focus:border-[#EF4444]" />
+                  <span class="text-[11px] text-zinc-500">min</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 mt-5">
+              <button onclick="togglePomodoro()" id="pomoStartBtn" class="px-8 py-3 rounded-2xl bg-[#EF4444] hover:bg-red-500 text-white font-semibold text-xs flex items-center gap-2 shadow-lg shadow-red-500/20 transition active:scale-95">
+                <i class="fa-solid fa-play"></i> Start
+              </button>
+              <button onclick="resetPomodoro()" title="Reset Timer" class="w-11 h-11 rounded-2xl bg-[#18181C] border border-[#27272A] hover:border-zinc-500 text-zinc-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-rotate-left text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Phone-Down Focus Guard Card -->
+          <div id="focusGuardCard" class="bg-[#121215] border border-[#232329] rounded-3xl p-4 space-y-3 transition-all">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-semibold text-sm text-white flex items-center gap-2">
+                  Phone-Down Focus Guard
+                  <span id="focusGuardDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
+                </h3>
+                <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                  Put your phone down while Pomodoro runs. Picking it up pauses the timer and flashes red.
+                </p>
+              </div>
+              <button type="button" onclick="toggleFocusGuard()" id="focusGuardToggleBtn" class="toggle-pill shrink-0" aria-label="Toggle Focus Guard"></button>
+            </div>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-[#1E1E24] text-[11px] text-zinc-500">
+              <span id="sensorTelemetry">Sensor: Standby</span>
+              <button onclick="triggerFocusBreach('Simulated phone pickup')" class="text-[#EF4444] hover:underline font-medium">
+                Simulate Pickup
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. STOPWATCH TASK TRACKER ==================== -->
+        <section id="view-stopwatch" class="hidden space-y-5 pt-1">
+          <div class="bg-[#121215] border border-[#232329] rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-400">Open-Ended Task Timer</span>
+              <span id="swLiveIndicator" class="w-2 h-2 rounded-full bg-zinc-700"></span>
+            </div>
+
+            <!-- Crisp Elapsed Timer Display -->
+            <div class="py-4 bg-[#09090B] border border-[#232329] rounded-2xl text-center">
+              <div id="stopwatchDisplay" class="font-mono font-semibold text-4xl text-white tracking-tight">00:00:00</div>
+              <div id="stopwatchMsDisplay" class="font-mono text-xs text-[#EF4444] mt-1">.00 sec</div>
+            </div>
+
+            <!-- Clean Task Name & Folder -->
+            <div class="space-y-3">
+              <input type="text" id="swTaskName" placeholder="What are you working on? (e.g. Study #focus)"
+                class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <select id="swFolderSelect" class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                  <!-- Populated dynamically -->
+                </select>
+                <input type="text" id="swExtraTags" placeholder="#tags (optional)"
+                  class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Clean Action Buttons -->
+            <div class="flex items-center gap-2.5 pt-1">
+              <button onclick="startOrPauseStopwatch()" id="swStartPauseBtn" class="flex-1 py-3 rounded-2xl bg-[#EF4444] hover:bg-red-500 text-white font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-play"></i> Start
+              </button>
+              <button onclick="stopAndSaveStopwatchTask()" id="swStopSaveBtn" class="flex-1 py-3 rounded-2xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-check"></i> Stop & Save Task
+              </button>
+              <button onclick="resetStopwatch()" title="Reset" class="w-11 h-11 rounded-2xl bg-[#18181C] border border-[#27272A] hover:border-zinc-500 text-zinc-400 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-rotate-left text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Timed Sessions -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-400">Saved Sessions</span>
+              <span id="swHistoryCount" class="text-xs text-zinc-500">0 total</span>
+            </div>
+            <div id="stopwatchHistoryList" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- CLEAN 4-TAB BOTTOM NAVIGATION -->
+      <nav class="absolute bottom-0 inset-x-0 bg-[#09090B]/95 backdrop-blur-lg border-t border-[#232329] px-4 pt-2.5 pb-2.5 z-20">
+        <div class="grid grid-cols-4 gap-1">
+          <button onclick="switchTab('tasks')" id="nav-tasks" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#EF4444] bg-[#EF4444]/10 transition">
+            <i class="fa-solid fa-check-double text-sm mb-1"></i>
+            <span class="text-[11px] font-medium">Tasks</span>
+          </button>
+          <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-500 hover:text-zinc-200 transition">
+            <i class="fa-regular fa-calendar text-sm mb-1"></i>
+            <span class="text-[11px] font-medium">Calendar</span>
+          </button>
+          <button onclick="switchTab('pomodoro')" id="nav-pomodoro" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-500 hover:text-zinc-200 transition">
+            <i class="fa-regular fa-clock text-sm mb-1"></i>
+            <span class="text-[11px] font-medium">Focus</span>
+          </button>
+          <button onclick="switchTab('stopwatch')" id="nav-stopwatch" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-500 hover:text-zinc-200 transition">
+            <i class="fa-solid fa-stopwatch text-sm mb-1"></i>
+            <span class="text-[11px] font-medium">Stopwatch</span>
+          </button>
+        </div>
+        <div class="w-28 h-1 bg-zinc-800 rounded-full mx-auto mt-2"></div>
+      </nav>
+
+      <!-- ==================== SLIDE-OUT SIDE PANEL (FOLDERS & #HASHTAGS) ==================== -->
+      <div id="drawerBackdrop" onclick="toggleDrawer(false)" class="hidden absolute inset-0 bg-black/70 backdrop-blur-xs z-30 transition-opacity"></div>
+      <aside id="sideDrawer" class="absolute top-0 bottom-0 left-0 w-72 max-w-[82%] bg-[#0E0E11] border-r border-[#232329] z-40 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="p-5 border-b border-[#232329] flex items-center justify-between">
+          <div>
+            <h2 class="font-display font-bold text-base text-white">Workspace</h2>
+            <p class="text-xs text-zinc-500">Folders & Auto-Tags</p>
+          </div>
+          <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-xl bg-[#18181C] text-zinc-400 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-6">
+          <!-- Folders -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold text-zinc-400">Folders</span>
+              <button onclick="toggleDrawer(false); openModal('folderModal')" class="text-xs text-[#EF4444] hover:underline font-medium">+ New</button>
+            </div>
+            <div class="space-y-1">
+              <button onclick="selectFolderFromDrawer('all')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#16161A] hover:bg-[#1E1E24] text-xs font-medium text-white">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-layer-group text-[#EF4444]"></i>All Tasks</span>
+                <span id="drawerAllCount" class="text-zinc-500 font-mono">0</span>
+              </button>
+              <div id="drawerFolderList" class="space-y-1 pt-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-Populated Tags & Hashtags -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-zinc-400">Tags & Hashtags</span>
+              <span id="drawerTotalTags" class="text-xs font-mono text-zinc-500">0</span>
+            </div>
+            <p class="text-xs text-zinc-500 mb-3 leading-relaxed">
+              Tap any tag to view all tasks where it is used.
+            </p>
+            <div id="drawerTagsCloud" class="flex flex-wrap gap-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ==================== RED FLASHING PHONE-PICKUP FOCUS ALERT OVERLAY ==================== -->
+      <div id="focusBreachOverlay" class="hidden absolute inset-0 z-50 focus-breach-flash flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-black/70 border border-white/30 flex items-center justify-center mb-5">
+          <i class="fa-solid fa-triangle-exclamation text-2xl text-white"></i>
+        </div>
+        <h2 class="font-display font-bold text-2xl text-white mb-2">Phone Picked Up</h2>
+        <p id="breachReasonText" class="text-xs text-white/90 max-w-xs mb-7 leading-relaxed">
+          Movement detected while Focus Guard was active. Your Pomodoro timer has stopped.
+        </p>
+        <div class="space-y-2.5 w-full max-w-xs">
+          <button onclick="dismissFocusBreach(true)" class="w-full py-3.5 rounded-2xl bg-white text-zinc-950 font-semibold text-xs shadow-xl active:scale-95">
+            Put Phone Down & Resume
+          </button>
+          <button onclick="dismissFocusBreach(false)" class="w-full py-3 rounded-2xl bg-black/60 border border-white/30 text-white font-medium text-xs">
+            End Focus Session
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== ACTIVE REMINDER BANNER ==================== -->
+      <div id="activeReminderAlert" class="hidden absolute top-11 inset-x-4 z-50 bg-[#141418] border border-[#EF4444] rounded-2xl p-4 shadow-2xl">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#EF4444] text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-bell text-sm"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-[#EF4444]">Task Reminder</span>
+              <span id="alertReminderTime" class="text-[11px] font-mono text-zinc-400">Now</span>
+            </div>
+            <h4 id="alertReminderTitle" class="font-semibold text-sm text-white truncate mt-0.5">Task Title</h4>
+            <p id="alertReminderDesc" class="text-xs text-zinc-400 line-clamp-2 mt-0.5">Description</p>
+            <div class="flex items-center gap-2 mt-3">
+              <button onclick="dismissActiveReminder()" class="flex-1 py-2 rounded-xl bg-[#EF4444] text-white font-semibold text-xs">
+                Dismiss
+              </button>
+              <button onclick="snoozeActiveReminder()" class="px-3.5 py-2 rounded-xl bg-[#222228] text-zinc-200 font-medium text-xs">
+                Snooze 5m
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 1: ADD / EDIT TASK ==================== -->
+      <div id="taskModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-4">
+        <div class="w-full bg-[#121215] border border-[#232329] rounded-3xl p-5 space-y-4 max-h-[88%] overflow-y-auto no-scrollbar">
+          <div class="flex items-center justify-between">
+            <h3 id="taskModalHeading" class="font-display font-bold text-base text-white">New Task</h3>
+            <button onclick="closeModal('taskModal')" class="w-8 h-8 rounded-xl bg-[#18181C] text-zinc-400 hover:text-white flex items-center justify-center">
+              <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+          </div>
+
+          <input type="hidden" id="editTaskId" />
+
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-medium text-zinc-400 block mb-1.5">Task Title</label>
+              <input type="text" id="taskTitleInput" placeholder="e.g. Finish project wireframes #design"
+                class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="text-xs font-medium text-zinc-400 block mb-1.5">Description</label>
+              <textarea id="taskDescInput" rows="2" placeholder="Add notes, details, or more #hashtags..."
+                class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none resize-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-medium text-zinc-400 block mb-1.5">Folder</label>
+                <select id="taskFolderSelect" class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-zinc-400 block mb-1.5">Tags / Hashtags</label>
+                <input type="text" id="taskTagsInput" placeholder="#work, #urgent"
+                  class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Optional "Remind Me" Toggle -->
+            <div class="bg-[#18181C] border border-[#27272A] rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <i class="fa-regular fa-bell text-[#EF4444] text-xs"></i>
+                  <span class="text-xs font-medium text-white">Remind me</span>
+                </div>
+                <button type="button" id="taskReminderSwitch" onclick="toggleReminderSwitch()" class="toggle-pill" aria-label="Toggle Reminder"></button>
+                <input type="checkbox" id="taskReminderToggle" class="hidden" />
+              </div>
+
+              <div id="reminderDateTimeFields" class="hidden space-y-2.5 pt-2 border-t border-[#27272A]">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="text-[11px] text-zinc-400 block mb-1">Date</label>
+                    <input type="date" id="taskRemindDate" class="w-full bg-[#121215] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-zinc-400 block mb-1">Time</label>
+                    <input type="time" id="taskRemindTime" class="w-full bg-[#121215] border border-[#27272A] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+                  <span>Ringtone: <strong id="modalActiveRingtoneName" class="text-zinc-200">Minimal Chime</strong></span>
+                  <button type="button" onclick="openModal('ringtoneModal')" class="text-[#EF4444] hover:underline font-medium">Change</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="saveTask()" class="w-full py-3 rounded-2xl bg-[#EF4444] hover:bg-red-500 text-white font-semibold text-xs shadow-lg shadow-red-500/20 transition active:scale-95">
+            Save Task
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 2: CREATE FOLDER ==================== -->
+      <div id="folderModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="w-full bg-[#121215] border border-[#232329] rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-white">New Folder</h3>
+            <button onclick="closeModal('folderModal')" class="w-8 h-8 rounded-xl bg-[#18181C] text-zinc-400 hover:text-white flex items-center justify-center">
+              <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-zinc-400 block mb-1.5">Folder Name</label>
+            <input type="text" id="newFolderNameInput" placeholder="e.g. University, Projects, Fitness"
+              class="w-full bg-[#18181C] border border-[#27272A] focus:border-[#EF4444] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-zinc-400 block mb-1.5">Icon</label>
+            <div id="folderIconPicker" class="grid grid-cols-6 gap-2">
+              <button type="button" onclick="selectFolderIcon('fa-folder', this)" class="folder-icon-opt p-2.5 rounded-xl bg-[#EF4444] text-white text-xs"><i class="fa-solid fa-folder"></i></button>
+              <button type="button" onclick="selectFolderIcon('fa-briefcase', this)" class="folder-icon-opt p-2.5 rounded-xl bg-[#18181C] text-zinc-400 text-xs"><i class="fa-solid fa-briefcase"></i></button>
+              <button type="button" onclick="selectFolderIcon('fa-graduation-cap', this)" class="folder-icon-opt p-2.5 rounded-xl bg-[#18181C] text-zinc-400 text-xs"><i class="fa-solid fa-graduation-cap"></i></button>
+              <button type="button" onclick="selectFolderIcon('fa-code', this)" class="folder-icon-opt p-2.5 rounded-xl bg-[#18181C] text-zinc-400 text-xs"><i class="fa-solid fa-code"></i></button>
+              <button type="button" onclick="selectFolderIcon('fa-dumbbell', this)" class="folder-icon-opt p-2.5 rounded-xl bg-[#18181C] text-zinc-400 text-xs"><i class="fa-solid fa-dumbbell"></i></button>
+              <button type="button" onclick="selectFolderIcon('fa-bolt', this)" class="folder-icon-opt p-2.5 rounded-xl bg-[#18181C] text-zinc-400 text-xs"><i class="fa-solid fa-bolt"></i></button>
+            </div>
+          </div>
+          <button onclick="createFolder()" class="w-full py-3 rounded-2xl bg-[#EF4444] hover:bg-red-500 text-white font-semibold text-xs">
+            Create Folder
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 3: CUSTOM RINGTONE SETTINGS ==================== -->
+      <div id="ringtoneModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="w-full bg-[#121215] border border-[#232329] rounded-3xl p-5 space-y-4 max-h-[88%] overflow-y-auto no-scrollbar">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-white">Notification Ringtone</h3>
+            <button onclick="closeModal('ringtoneModal')" class="w-8 h-8 rounded-xl bg-[#18181C] text-zinc-400 hover:text-white flex items-center justify-center">
+              <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+          </div>
+
+          <div class="bg-[#18181C] border border-[#27272A] rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-white">System Notifications</p>
+              <p id="notifPermStatus" class="text-[11px] text-zinc-500 mt-0.5">Checking...</p>
+            </div>
+            <button onclick="requestNotificationPermission()" class="px-3.5 py-1.5 rounded-xl bg-[#EF4444] text-white font-medium text-xs">
+              Allow
+            </button>
+          </div>
+
+          <div>
+            <span class="text-xs font-medium text-zinc-400 block mb-2">Choose Ringtone</span>
+            <div id="ringtonePresetList" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="bg-[#18181C] border border-dashed border-zinc-700 rounded-2xl p-3.5 text-center space-y-2">
+            <p class="text-xs text-zinc-300">Upload custom audio (.mp3 / .wav)</p>
+            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#222228] hover:bg-[#2B2B33] text-white font-medium text-xs cursor-pointer transition">
+              <i class="fa-solid fa-upload text-[#EF4444]"></i> Select File
+              <input type="file" id="customRingtoneUpload" accept="audio/*" onchange="handleCustomRingtoneUpload(event)" class="hidden" />
+            </label>
+            <p id="customAudioFileName" class="text-[11px] text-[#EF4444] truncate"></p>
+          </div>
+
+          <button onclick="previewCurrentRingtone()" class="w-full py-3 rounded-2xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-volume-high"></i> Preview Sound
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 4: INSTALL AS WEB APK ==================== -->
+      <div id="pwaModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="w-full bg-[#121215] border border-[#232329] rounded-3xl p-5 space-y-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-[#EF4444] text-white font-display font-bold text-xl flex items-center justify-center mx-auto">
+            N
+          </div>
+          <h3 class="font-display font-bold text-base text-white">Install on Pixel 7</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Add this app to your Android home screen to run it as a standalone full-screen Web APK with offline support.
+          </p>
+          <div class="bg-[#18181C] border border-[#27272A] rounded-2xl p-3.5 text-left space-y-2 text-xs text-zinc-300">
+            <p><strong class="text-white">1.</strong> Open in Chrome on your Pixel 7.</p>
+            <p><strong class="text-white">2.</strong> Tap the <strong class="text-white">⋮</strong> menu in the top corner.</p>
+            <p><strong class="text-white">3.</strong> Tap <strong class="text-white">Add to Home screen</strong> or <strong class="text-white">Install App</strong>.</p>
+          </div>
+          <button id="nativeInstallBtn" onclick="triggerNativePwaInstall()" class="hidden w-full py-3 rounded-2xl bg-[#EF4444] text-white font-semibold text-xs">
+            Install Now
+          </button>
+          <button onclick="closeModal('pwaModal')" class="w-full py-2.5 rounded-2xl bg-[#18181C] text-zinc-300 font-medium text-xs">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- CLEAN TOAST MESSAGE -->
+      <div id="toastBanner" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 bg-[#18181C] border border-[#2E2E36] text-white px-4 py-2 rounded-full text-xs font-medium shadow-xl z-50 whitespace-nowrap flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
+        <span id="toastMessage">Saved</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. PWA MANIFEST INITIALIZATION (Web APK Support)
+       ========================================================================== */
+    (function initPWA() {
+      try {
+        const manifest = {
+          name: "Nothing Task — Minimal Productivity",
+          short_name: "Nothing Task",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#09090B",
+          theme_color: "#09090B",
+          description: "Minimal black & crimson productivity app with reminders, calendar, focus guard, and stopwatch.",
+          icons: [{
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2309090B'/%3E%3Ccircle cx='138' cy='54' r='12' fill='%23EF4444'/%3E%3Ctext x='92' y='118' font-family='sans-serif' font-size='76' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('nativeInstallBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function triggerNativePwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          closeModal('pwaModal');
+        });
+      }
+    }
+
+    /* ==========================================================================
+       2. DYNAMIC MOTIVATIONAL QUOTES (Fresh Quote Every Time App Opens)
+       ========================================================================== */
+    const QUOTES_POOL = [
+      { q: "Discipline is choosing between what you want now and what you want most.", a: "Abraham Lincoln" },
+      { q: "Focus is saying no to a hundred other good ideas.", a: "Steve Jobs" },
+      { q: "You do not rise to the level of your goals. You fall to the level of your systems.", a: "James Clear" },
+      { q: "Action is the foundational key to all success.", a: "Pablo Picasso" },
+      { q: "It always seems impossible until it's done.", a: "Nelson Mandela" },
+      { q: "Don't watch the clock; do what it does. Keep going.", a: "Sam Levenson" },
+      { q: "The secret of getting ahead is getting started.", a: "Mark Twain" },
+      { q: "Starve your distractions, feed your focus.", a: "Unknown" },
+      { q: "Small daily improvements over time lead to stunning results.", a: "Robin Sharma" },
+      { q: "Your future is created by what you do today, not tomorrow.", a: "Robert Kiyosaki" },
+      { q: "Clarity comes from engagement, not thought.", a: "Marie Forleo" },
+      { q: "Simplicity is about subtracting the obvious and adding the meaningful.", a: "John Maeda" },
+      { q: "Either you run the day or the day runs you.", a: "Jim Rohn" },
+      { q: "Concentrate every minute on doing what is in front of you.", a: "Marcus Aurelius" },
+      { q: "Where focus goes, energy flows.", a: "Tony Robbins" },
+      { q: "Work in silence, let your results make the noise.", a: "Frank Ocean" },
+      { q: "Success is the sum of small efforts, repeated day in and day out.", a: "Robert Collier" },
+      { q: "Eliminate the non-essential. Execute the vital.", a: "Greg McKeown" },
+      { q: "Amateurs sit and wait for inspiration, the rest of us just get up and go to work.", a: "Stephen King" },
+      { q: "The way to get started is to quit talking and begin doing.", a: "Walt Disney" }
+    ];
+
+    async function loadFreshQuote(manualClick = false) {
+      const icon = document.getElementById('quoteRefreshIcon');
+      if (icon && manualClick) icon.classList.add('fa-spin');
+
+      const lastQuote = localStorage.getItem('nothing_last_quote') || '';
+      const candidates = QUOTES_POOL.filter(item => item.q !== lastQuote);
+      let chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+      // Fetch live quote from internet with clean fallback
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
+        const res = await fetch(`https://dummyjson.com/quotes/random?t=${Date.now()}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.quote && data.quote !== lastQuote) {
+            chosen = { q: data.quote, a: data.author || "Unknown" };
+          }
+        }
+      } catch (e) {}
+
+      localStorage.setItem('nothing_last_quote', chosen.q);
+      document.getElementById('quoteText').textContent = `"${chosen.q}"`;
+      document.getElementById('quoteAuthor').textContent = `— ${chosen.a}`;
+      if (icon) setTimeout(() => icon.classList.remove('fa-spin'), 350);
+    }
+
+    /* ==========================================================================
+       3. APP STATE & PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = 'nothing_minimal_productivity_v2';
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const defaultState = {
+      folders: [
+        { id: 'work', name: 'Work', icon: 'fa-briefcase' },
+        { id: 'study', name: 'Study', icon: 'fa-graduation-cap' },
+        { id: 'personal', name: 'Personal', icon: 'fa-bolt' }
+      ],
+      tasks: [
+        {
+          id: 't1',
+          folderId: 'work',
+          title: 'Prepare weekly sprint presentation #work #design',
+          description: 'Review key metrics and update slide deck before evening.',
+          completed: false,
+          tags: ['#work', '#design'],
+          remindDate: getTodayISO(),
+          remindTime: '18:00',
+          notified: false,
+          durationStr: null,
+          createdAt: Date.now() - 3600000
+        },
+        {
+          id: 't2',
+          folderId: 'study',
+          title: 'Deep focus reading session #study #focus',
+          description: 'Use Phone-Down Focus Guard for 25 minutes uninterrupted.',
+          completed: false,
+          tags: ['#study', '#focus'],
+          remindDate: '',
+          remindTime: '',
+          notified: false,
+          durationStr: null,
+          createdAt: Date.now() - 1800000
+        }
+      ],
+      stopwatchHistory: [],
+      settings: {
+        ringtone: 'minimal_chime',
+        customAudioData: null,
+        customAudioName: ''
+      }
+    };
+
+    let appState = loadState();
+    let currentFolderFilter = 'all';
+    let currentTagFilter = null;
+    let selectedFolderIcon = 'fa-folder';
+    let calendarViewDate = new Date();
+    let selectedCalendarDate = getTodayISO();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          folders: parsed.folders || defaultState.folders,
+          tasks: parsed.tasks || [],
+          stopwatchHistory: parsed.stopwatchHistory || [],
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast("Storage limit reached (use a smaller audio file)");
+      }
+    }
+
+    /* ==========================================================================
+       4. RINGTONES & WEB AUDIO SYNTHESIZER
+       ========================================================================== */
+    const RINGTONE_PRESETS = [
+      { id: 'minimal_chime', name: 'Minimal Chime', desc: 'Clean harmonic dual-tone' },
+      { id: 'soft_pulse', name: 'Soft Pulse', desc: 'Gentle rhythmic notification' },
+      { id: 'digital_bell', name: 'Digital Bell', desc: 'Crisp acoustic-style bell' },
+      { id: 'crisp_alert', name: 'Crisp Alert', desc: 'High-clarity triple chime' }
+    ];
+
+    let audioCtx = null;
+    let activeCustomAudioEl = null;
+
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playRingtoneSound(presetOverride = null) {
+      const choice = presetOverride || appState.settings.ringtone;
+
+      if (choice === 'custom' && appState.settings.customAudioData) {
+        try {
+          if (activeCustomAudioEl) {
+            activeCustomAudioEl.pause();
+            activeCustomAudioEl.currentTime = 0;
+          }
+          activeCustomAudioEl = new Audio(appState.settings.customAudioData);
+          activeCustomAudioEl.play().catch(() => {});
+          return;
+        } catch (e) {}
+      }
+
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        const tone = (freq, offset, dur, type = 'sine', vol = 0.25) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(vol, now + offset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.02);
+        };
+
+        if (choice === 'minimal_chime') {
+          tone(880, 0, 0.16, 'sine', 0.28);
+          tone(1318.5, 0.16, 0.28, 'sine', 0.28);
+        } else if (choice === 'soft_pulse') {
+          tone(659.25, 0, 0.14, 'triangle', 0.25);
+          tone(659.25, 0.22, 0.14, 'triangle', 0.25);
+          tone(987.77, 0.44, 0.26, 'sine', 0.28);
+        } else if (choice === 'digital_bell') {
+          tone(1567.98, 0, 0.45, 'sine', 0.28);
+          tone(2349.32, 0.02, 0.3, 'triangle', 0.12);
+        } else {
+          tone(987.77, 0, 0.12, 'triangle', 0.25);
+          tone(1174.66, 0.14, 0.12, 'triangle', 0.25);
+          tone(1479.98, 0.28, 0.3, 'sine', 0.3);
+        }
+      } catch (e) {}
+    }
+
+    function getActiveRingtoneLabel() {
+      if (appState.settings.ringtone === 'custom' && appState.settings.customAudioName) {
+        return appState.settings.customAudioName;
+      }
+      const found = RINGTONE_PRESETS.find(r => r.id === appState.settings.ringtone);
+      return found ? found.name : 'Minimal Chime';
+    }
+
+    function renderRingtoneSettings() {
+      const list = document.getElementById('ringtonePresetList');
+      const items = [...RINGTONE_PRESETS];
+      if (appState.settings.customAudioData) {
+        items.unshift({
+          id: 'custom',
+          name: appState.settings.customAudioName || 'Custom Audio',
+          desc: 'Uploaded custom ringtone'
+        });
+      }
+
+      list.innerHTML = items.map(r => {
+        const active = appState.settings.ringtone === r.id;
+        return `
+          <div onclick="selectRingtone('${r.id}')" class="flex items-center justify-between p-3 rounded-2xl border ${active ? 'border-[#EF4444] bg-[#EF4444]/10' : 'border-[#27272A] bg-[#18181C]'} cursor-pointer transition">
+            <div>
+              <p class="text-xs font-semibold ${active ? 'text-[#EF4444]' : 'text-white'}">${escapeHtml(r.name)}</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(r.desc)}</p>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); playRingtoneSound('${r.id}')" class="w-8 h-8 rounded-xl bg-[#222228] hover:bg-[#EF4444] text-zinc-300 hover:text-white flex items-center justify-center text-xs transition">
+              <i class="fa-solid fa-play"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('customAudioFileName').textContent = appState.settings.customAudioName
+        ? `Selected: ${appState.settings.customAudioName}`
+        : '';
+
+      const permEl = document.getElementById('notifPermStatus');
+      if ('Notification' in window) {
+        permEl.textContent = `Permission: ${Notification.permission}`;
+      } else {
+        permEl.textContent = 'In-app alerts active';
+      }
+    }
+
+    function selectRingtone(id) {
+      appState.settings.ringtone = id;
+      saveState();
+      renderRingtoneSettings();
+      document.getElementById('modalActiveRingtoneName').textContent = getActiveRingtoneLabel();
+      playRingtoneSound(id);
+      showToast("Ringtone updated");
+    }
+
+    function previewCurrentRingtone() {
+      playRingtoneSound();
+    }
+
+    function handleCustomRingtoneUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast("Please select a file under 2.5MB");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appState.settings.customAudioData = e.target.result;
+        appState.settings.customAudioName = file.name;
+        appState.settings.ringtone = 'custom';
+        saveState();
+        renderRingtoneSettings();
+        document.getElementById('modalActiveRingtoneName').textContent = file.name;
+        playRingtoneSound('custom');
+        showToast("Custom ringtone saved");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function requestNotificationPermission() {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(perm => {
+          renderRingtoneSettings();
+          showToast(`Notifications: ${perm}`);
+        });
+      }
+    }
+
+    /* ==========================================================================
+       5. BACKGROUND REMINDER CHECKER
+       ========================================================================== */
+    let currentlyRingingTask = null;
+    let reminderRepeatInterval = null;
+
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('statusClock').textContent =
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const todayStr = getTodayISO();
+      const nowTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      appState.tasks.forEach(task => {
+        if (!task.completed && task.remindDate && task.remindTime && !task.notified) {
+          if (task.remindDate === todayStr && task.remindTime === nowTimeStr) {
+            task.notified = true;
+            saveState();
+            triggerTaskReminderAlert(task);
+          }
+        }
+      });
+    }, 1000);
+
+    function triggerTaskReminderAlert(task) {
+      currentlyRingingTask = task;
+      document.getElementById('alertReminderTitle').textContent = task.title;
+      document.getElementById('alertReminderDesc').textContent = task.description || 'Scheduled reminder due now.';
+      document.getElementById('alertReminderTime').textContent = `${task.remindDate} • ${task.remindTime}`;
+      document.getElementById('activeReminderAlert').classList.remove('hidden');
+
+      playRingtoneSound();
+      if (reminderRepeatInterval) clearInterval(reminderRepeatInterval);
+      reminderRepeatInterval = setInterval(() => playRingtoneSound(), 4500);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Task Reminder', { body: `${task.title} (${task.remindTime})` });
+        } catch (e) {}
+      }
+    }
+
+    function dismissActiveReminder() {
+      document.getElementById('activeReminderAlert').classList.add('hidden');
+      if (reminderRepeatInterval) {
+        clearInterval(reminderRepeatInterval);
+        reminderRepeatInterval = null;
+      }
+      if (activeCustomAudioEl) activeCustomAudioEl.pause();
+      currentlyRingingTask = null;
+    }
+
+    function snoozeActiveReminder() {
+      if (currentlyRingingTask) {
+        const d = new Date(Date.now() + 5 * 60000);
+        currentlyRingingTask.remindDate = getTodayISO();
+        currentlyRingingTask.remindTime = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        currentlyRingingTask.notified = false;
+        saveState();
+        renderAll();
+        showToast(`Snoozed to ${currentlyRingingTask.remindTime}`);
+      }
+      dismissActiveReminder();
+    }
+
+    /* ==========================================================================
+       6. FOLDERS, TASKS & AUTOMATIC #HASHTAGS
+       ========================================================================== */
+    function extractHashtags(text, extraTagsStr = '') {
+      const combined = `${text || ''} ${extraTagsStr || ''}`;
+      const matches = combined.match(/#[a-zA-Z0-9_-]+/g) || [];
+      const extraParts = (extraTagsStr || '')
+        .split(/[\s,]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(s => (s.startsWith('#') ? s : `#${s.replace(/[^a-zA-Z0-9_-]/g, '')}`))
+        .filter(s => s.length > 1);
+
+      return Array.from(new Set([...matches.map(t => t.toLowerCase()), ...extraParts.map(t => t.toLowerCase())]));
+    }
+
+    function renderFolders() {
+      const listEl = document.getElementById('folderPillList');
+      const allActive = currentFolderFilter === 'all' && !currentTagFilter;
+
+      let html = `
+        <button onclick="selectFolder('all')" class="px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap flex items-center gap-1.5 border transition ${
+          allActive ? 'bg-white text-zinc-950 border-white font-semibold' : 'bg-[#121215] text-zinc-400 border-[#232329] hover:text-white'
+        }">
+          All <span class="text-[11px] opacity-70">${appState.tasks.length}</span>
+        </button>
+      `;
+
+      appState.folders.forEach(folder => {
+        const count = appState.tasks.filter(t => t.folderId === folder.id).length;
+        const isSelected = currentFolderFilter === folder.id && !currentTagFilter;
+        html += `
+          <button onclick="selectFolder('${folder.id}')" class="px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap flex items-center gap-2 border transition ${
+            isSelected ? 'bg-[#EF4444] text-white border-[#EF4444] font-semibold' : 'bg-[#121215] text-zinc-400 border-[#232329] hover:text-white'
+          }">
+            <i class="fa-solid ${folder.icon} text-[11px]"></i>
+            ${escapeHtml(folder.name)}
+            <span class="text-[11px] opacity-75">${count}</span>
+          </button>
+        `;
+      });
+
+      listEl.innerHTML = html;
+
+      const optionsHtml = appState.folders.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+      document.getElementById('taskFolderSelect').innerHTML = optionsHtml;
+      document.getElementById('swFolderSelect').innerHTML = optionsHtml;
+    }
+
+    function selectFolder(folderId) {
+      currentFolderFilter = folderId;
+      currentTagFilter = null;
+      document.getElementById('activeFilterBanner').classList.add('hidden');
+      renderAll();
+    }
+
+    function selectFolderFromDrawer(folderId) {
+      selectFolder(folderId);
+      switchTab('tasks');
+      toggleDrawer(false);
+    }
+
+    function filterByTag(tag) {
+      currentTagFilter = tag.toLowerCase();
+      document.getElementById('activeFilterBanner').classList.remove('hidden');
+      document.getElementById('activeFilterLabel').textContent = currentTagFilter;
+      switchTab('tasks');
+      toggleDrawer(false);
+      renderAll();
+    }
+
+    function clearTagFilter() {
+      currentTagFilter = null;
+      document.getElementById('activeFilterBanner').classList.add('hidden');
+      renderAll();
+    }
+
+    function renderTasks() {
+      let filtered = [...appState.tasks];
+
+      if (currentTagFilter) {
+        filtered = filtered.filter(t => (t.tags || []).includes(currentTagFilter));
+        document.getElementById('currentFolderTitle').textContent = `Tasks tagged ${currentTagFilter}`;
+        document.getElementById('activeContextSubtitle').textContent = `Tag: ${currentTagFilter}`;
+        document.getElementById('deleteFolderBtn').classList.add('hidden');
+      } else if (currentFolderFilter !== 'all') {
+        const folder = appState.folders.find(f => f.id === currentFolderFilter);
+        filtered = filtered.filter(t => t.folderId === currentFolderFilter);
+        document.getElementById('currentFolderTitle').textContent = folder ? folder.name : 'Folder';
+        document.getElementById('activeContextSubtitle').textContent = folder ? folder.name : 'Folder';
+        document.getElementById('deleteFolderBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('currentFolderTitle').textContent = 'All Tasks';
+        document.getElementById('activeContextSubtitle').textContent = 'All Tasks';
+        document.getElementById('deleteFolderBtn').classList.add('hidden');
+      }
+
+      const completedCount = filtered.filter(t => t.completed).length;
+      document.getElementById('currentFolderStats').textContent = `${completedCount} of ${filtered.length} completed`;
+
+      const container = document.getElementById('tasksListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#121215]/70 border border-dashed border-[#27272A] rounded-3xl p-8 text-center space-y-2">
+            <p class="font-display font-semibold text-sm text-zinc-300">No tasks here yet</p>
+            <p class="text-xs text-zinc-500">Tap "+ Add Task" to create a task with #hashtags or a reminder.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.sort((a, b) => Number(a.completed) - Number(b.completed) || b.createdAt - a.createdAt);
+
+      container.innerHTML = filtered.map(task => {
+        const folder = appState.folders.find(f => f.id === task.folderId);
+        const tagsHtml = (task.tags || []).map(tag => `
+          <button onclick="filterByTag('${tag}')" class="px-2.5 py-0.5 rounded-lg bg-[#18181C] hover:bg-[#EF4444]/15 text-[#EF4444] font-medium text-[11px] transition">
+            ${escapeHtml(tag)}
+          </button>
+        `).join('');
+
+        return `
+          <div class="bg-[#121215] border ${task.completed ? 'border-[#1C1C21] opacity-60' : 'border-[#232329] hover:border-zinc-700'} rounded-2xl p-4 transition">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTaskComplete('${task.id}')" class="clean-check mt-0.5" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="text-sm font-medium leading-snug ${task.completed ? 'line-through text-zinc-500' : 'text-white'}">
+                    ${escapeHtml(task.title)}
+                  </h4>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="openTaskModal('${task.id}')" class="w-7 h-7 rounded-lg text-zinc-500 hover:text-white hover:bg-[#18181C] flex items-center justify-center transition" title="Edit">
+                      <i class="fa-solid fa-pen text-[11px]"></i>
+                    </button>
+                    <button onclick="deleteTask('${task.id}')" class="w-7 h-7 rounded-lg text-zinc-500 hover:text-[#EF4444] hover:bg-[#18181C] flex items-center justify-center transition" title="Delete">
+                      <i class="fa-regular fa-trash-can text-[11px]"></i>
+                    </button>
+                  </div>
+                </div>
+
+                ${task.description ? `<p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(task.description)}</p>` : ''}
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                  ${folder ? `<span class="px-2.5 py-0.5 rounded-lg bg-[#18181C] text-zinc-400 text-[11px]"><i class="fa-solid ${folder.icon} mr-1 text-[10px]"></i>${escapeHtml(folder.name)}</span>` : ''}
+                  ${task.remindDate ? `<span class="px-2.5 py-0.5 rounded-lg bg-[#EF4444]/10 text-[#EF4444] font-mono text-[11px]"><i class="fa-regular fa-bell mr-1"></i>${task.remindDate} ${task.remindTime || ''}</span>` : ''}
+                  ${task.durationStr ? `<span class="px-2.5 py-0.5 rounded-lg bg-white/10 text-white font-mono text-[11px]"><i class="fa-solid fa-stopwatch mr-1 text-[#EF4444]"></i>${escapeHtml(task.durationStr)}</span>` : ''}
+                  ${tagsHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleTaskComplete(id) {
+      const task = appState.tasks.find(t => t.id === id);
+      if (task) {
+        task.completed = !task.completed;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function deleteTask(id) {
+      appState.tasks = appState.tasks.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast("Task deleted");
+    }
+
+    /* ==========================================================================
+       7. TASK & FOLDER MODALS
+       ========================================================================== */
+    function openTaskModal(editId = null) {
+      document.getElementById('editTaskId').value = editId || '';
+      document.getElementById('modalActiveRingtoneName').textContent = getActiveRingtoneLabel();
+
+      if (editId) {
+        const task = appState.tasks.find(t => t.id === editId);
+        if (!task) return;
+        document.getElementById('taskModalHeading').textContent = 'Edit Task';
+        document.getElementById('taskTitleInput').value = task.title;
+        document.getElementById('taskDescInput').value = task.description || '';
+        document.getElementById('taskFolderSelect').value = task.folderId;
+        document.getElementById('taskTagsInput').value = (task.tags || []).join(', ');
+        setReminderToggleState(Boolean(task.remindDate));
+        document.getElementById('taskRemindDate').value = task.remindDate || getTodayISO();
+        document.getElementById('taskRemindTime').value = task.remindTime || '09:00';
+      } else {
+        document.getElementById('taskModalHeading').textContent = 'New Task';
+        document.getElementById('taskTitleInput').value = '';
+        document.getElementById('taskDescInput').value = '';
+        if (currentFolderFilter !== 'all') {
+          document.getElementById('taskFolderSelect').value = currentFolderFilter;
+        }
+        document.getElementById('taskTagsInput').value = currentTagFilter || '';
+        setReminderToggleState(false);
+        document.getElementById('taskRemindDate').value = getTodayISO();
+        document.getElementById('taskRemindTime').value = '12:00';
+      }
+      openModal('taskModal');
+    }
+
+    function openTaskModalWithDate() {
+      openTaskModal();
+      setReminderToggleState(true);
+      document.getElementById('taskRemindDate').value = selectedCalendarDate;
+    }
+
+    function toggleReminderSwitch() {
+      const checkbox = document.getElementById('taskReminderToggle');
+      setReminderToggleState(!checkbox.checked);
+    }
+
+    function setReminderToggleState(isOn) {
+      const checkbox = document.getElementById('taskReminderToggle');
+      const pill = document.getElementById('taskReminderSwitch');
+      const box = document.getElementById('reminderDateTimeFields');
+      checkbox.checked = isOn;
+      if (isOn) {
+        pill.classList.add('active');
+        box.classList.remove('hidden');
+      } else {
+        pill.classList.remove('active');
+        box.classList.add('hidden');
+      }
+    }
+
+    function saveTask() {
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) {
+        showToast("Please enter a task title");
+        return;
+      }
+      const desc = document.getElementById('taskDescInput').value.trim();
+      const folderId = document.getElementById('taskFolderSelect').value || appState.folders[0]?.id || 'work';
+      const extraTags = document.getElementById('taskTagsInput').value;
+      const tags = extractHashtags(`${title} ${desc}`, extraTags);
+
+      const remindEnabled = document.getElementById('taskReminderToggle').checked;
+      const remindDate = remindEnabled ? document.getElementById('taskRemindDate').value : '';
+      const remindTime = remindEnabled ? document.getElementById('taskRemindTime').value : '';
+
+      const editId = document.getElementById('editTaskId').value;
+      if (editId) {
+        const task = appState.tasks.find(t => t.id === editId);
+        if (task) {
+          task.title = title;
+          task.description = desc;
+          task.folderId = folderId;
+          task.tags = tags;
+          task.remindDate = remindDate;
+          task.remindTime = remindTime;
+          task.notified = false;
+        }
+        showToast("Task updated");
+      } else {
+        appState.tasks.unshift({
+          id: 't_' + Date.now(),
+          folderId,
+          title,
+          description: desc,
+          completed: false,
+          tags,
+          remindDate,
+          remindTime,
+          notified: false,
+          durationStr: null,
+          createdAt: Date.now()
+        });
+        showToast("Task saved");
+      }
+
+      saveState();
+      closeModal('taskModal');
+      renderAll();
+    }
+
+    function selectFolderIcon(icon, btn) {
+      selectedFolderIcon = icon;
+      document.querySelectorAll('.folder-icon-opt').forEach(el => {
+        el.classList.remove('bg-[#EF4444]', 'text-white');
+        el.classList.add('bg-[#18181C]', 'text-zinc-400');
+      });
+      btn.classList.remove('bg-[#18181C]', 'text-zinc-400');
+      btn.classList.add('bg-[#EF4444]', 'text-white');
+    }
+
+    function createFolder() {
+      const name = document.getElementById('newFolderNameInput').value.trim();
+      if (!name) {
+        showToast("Enter a folder name");
+        return;
+      }
+      const id = 'f_' + Date.now();
+      appState.folders.push({ id, name, icon: selectedFolderIcon });
+      document.getElementById('newFolderNameInput').value = '';
+      saveState();
+      closeModal('folderModal');
+      selectFolder(id);
+      showToast(`Created "${name}"`);
+    }
+
+    function deleteCurrentFolder() {
+      if (currentFolderFilter === 'all') return;
+      if (appState.folders.length <= 1) {
+        showToast("Keep at least one folder");
+        return;
+      }
+      const fallbackId = appState.folders.find(f => f.id !== currentFolderFilter).id;
+      appState.tasks.forEach(t => {
+        if (t.folderId === currentFolderFilter) t.folderId = fallbackId;
+      });
+      appState.folders = appState.folders.filter(f => f.id !== currentFolderFilter);
+      currentFolderFilter = 'all';
+      saveState();
+      renderAll();
+      showToast("Folder removed");
+    }
+
+    /* ==========================================================================
+       8. SLIDE-OUT SIDE PANEL (FOLDERS & AUTO-EXTRACTED TAGS)
+       ========================================================================== */
+    function renderSideDrawer() {
+      document.getElementById('drawerAllCount').textContent = appState.tasks.length;
+
+      document.getElementById('drawerFolderList').innerHTML = appState.folders.map(f => {
+        const count = appState.tasks.filter(t => t.folderId === f.id).length;
+        return `
+          <button onclick="selectFolderFromDrawer('${f.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#16161A] text-xs font-medium text-zinc-300 transition">
+            <span class="flex items-center gap-2.5"><i class="fa-solid ${f.icon} text-zinc-500"></i>${escapeHtml(f.name)}</span>
+            <span class="text-zinc-500 font-mono">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      const tagMap = {};
+      appState.tasks.forEach(t => {
+        (t.tags || []).forEach(tag => {
+          const clean = tag.toLowerCase();
+          tagMap[clean] = (tagMap[clean] || 0) + 1;
+        });
+      });
+
+      const sortedTags = Object.entries(tagMap).sort((a, b) => b[1] - a[1]);
+      document.getElementById('drawerTotalTags').textContent = sortedTags.length;
+
+      const badge = document.getElementById('drawerTagCountBadge');
+      if (sortedTags.length > 0) {
+        badge.textContent = sortedTags.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const cloud = document.getElementById('drawerTagsCloud');
+      if (sortedTags.length === 0) {
+        cloud.innerHTML = `<p class="text-xs text-zinc-500">No hashtags used yet. Add #tags to any task to list them here.</p>`;
+      } else {
+        cloud.innerHTML = sortedTags.map(([tag, count]) => {
+          const isSelected = currentTagFilter === tag;
+          return `
+            <button onclick="filterByTag('${tag}')" class="px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border transition ${
+              isSelected ? 'bg-[#EF4444] text-white border-[#EF4444]' : 'bg-[#16161A] hover:border-[#EF4444] text-zinc-200 border-[#27272A]'
+            }">
+              <span>${escapeHtml(tag)}</span>
+              <span class="text-[10px] font-mono opacity-75">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('sideDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (open) {
+        renderSideDrawer();
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       9. CLEAN MONTHLY CALENDAR
+       ========================================================================== */
+    function changeCalendarMonth(delta) {
+      calendarViewDate.setMonth(calendarViewDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById('calendarMonthYear').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayISO = getTodayISO();
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += `<div class="h-10"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const tasksOnDate = appState.tasks.filter(t => t.remindDate === dateStr);
+        const isSelected = dateStr === selectedCalendarDate;
+        const isToday = dateStr === todayISO;
+
+        const hasTasksDot = tasksOnDate.length > 0
+          ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-[#EF4444]'}"></span>`
+          : `<span class="w-1.5 h-1.5"></span>`;
+
+        cellsHtml += `
+          <button onclick="selectCalendarDate('${dateStr}')" class="h-10 rounded-xl flex flex-col items-center justify-center font-mono text-xs transition ${
+            isSelected
+              ? 'bg-[#EF4444] text-white font-semibold shadow-md shadow-red-500/25'
+              : isToday
+                ? 'bg-[#18181C] text-white border border-[#EF4444]/60'
+                : 'hover:bg-[#18181C] text-zinc-300'
+          }">
+            <span>${day}</span>
+            <div class="mt-0.5">${hasTasksDot}</div>
+          </button>
+        `;
+      }
+
+      document.getElementById('calendarGrid').innerHTML = cellsHtml;
+      renderSelectedCalendarDayTasks();
+    }
+
+    function selectCalendarDate(dateStr) {
+      selectedCalendarDate = dateStr;
+      renderCalendar();
+    }
+
+    function renderSelectedCalendarDayTasks() {
+      document.getElementById('selectedCalendarDateLabel').textContent = selectedCalendarDate;
+      const tasks = appState.tasks.filter(t => t.remindDate === selectedCalendarDate);
+      const list = document.getElementById('calendarDayTasks');
+
+      if (tasks.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 py-4 text-center bg-[#121215] border border-[#232329] rounded-2xl">No tasks scheduled for this date.</p>`;
+        return;
+      }
+
+      list.innerHTML = tasks.map(t => `
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#121215] border border-[#232329]">
+          <div class="flex items-center gap-3 min-w-0">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')" class="clean-check" />
+            <div class="min-w-0">
+              <p class="text-xs font-medium truncate ${t.completed ? 'line-through text-zinc-500' : 'text-white'}">${escapeHtml(t.title)}</p>
+              <p class="text-[11px] font-mono text-[#EF4444] mt-0.5">${t.remindTime || 'All day'}</p>
+            </div>
+          </div>
+          <button onclick="openTaskModal('${t.id}')" class="text-zinc-500 hover:text-white p-2 text-xs">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       10. POMODORO & PHONE-DOWN FOCUS GUARD
+       ========================================================================== */
+    let pomoTotalSeconds = 25 * 60;
+    let pomoRemainingSeconds = 25 * 60;
+    let pomoRunning = false;
+    let pomoInterval = null;
+
+    let focusGuardActive = false;
+    let focusBreached = false;
+    let focusAlarmInterval = null;
+    let guardGraceUntil = 0;
+
+    function updatePomoUI() {
+      const mins = Math.floor(pomoRemainingSeconds / 60);
+      const secs = pomoRemainingSeconds % 60;
+      document.getElementById('pomoDisplay').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const circumference = 540.35;
+      const fraction = pomoTotalSeconds > 0 ? pomoRemainingSeconds / pomoTotalSeconds : 0;
+      document.getElementById('pomoProgressRing').style.strokeDashoffset = circumference * (1 - fraction);
+
+      const btn = document.getElementById('pomoStartBtn');
+      const badge = document.getElementById('pomoStatusBadge');
+      if (pomoRunning) {
+        btn.innerHTML = `<i class="fa-solid fa-pause"></i> Pause`;
+        badge.textContent = focusGuardActive ? 'Focus Guard Active' : 'Focusing';
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> Start`;
+        badge.textContent = focusBreached ? 'Interrupted' : 'Ready';
+      }
+    }
+
+    function setPomoPreset(type, mins) {
+      if (pomoRunning) togglePomodoro();
+      ['work', 'short', 'long'].forEach(k => {
+        const el = document.getElementById(`pomoPreset-${k}`);
+        if (k === type) {
+          el.classList.add('bg-[#EF4444]', 'text-white', 'font-semibold');
+          el.classList.remove('text-zinc-400', 'font-medium');
+        } else {
+          el.classList.remove('bg-[#EF4444]', 'text-white', 'font-semibold');
+          el.classList.add('text-zinc-400', 'font-medium');
+        }
+      });
+      document.getElementById('customPomoMinutes').value = mins;
+      pomoTotalSeconds = mins * 60;
+      pomoRemainingSeconds = pomoTotalSeconds;
+      updatePomoUI();
+    }
+
+    function applyCustomPomoMinutes() {
+      const mins = Math.max(1, Math.min(180, parseInt(document.getElementById('customPomoMinutes').value) || 25));
+      if (pomoRunning) togglePomodoro();
+      pomoTotalSeconds = mins * 60;
+      pomoRemainingSeconds = pomoTotalSeconds;
+      updatePomoUI();
+    }
+
+    function togglePomodoro() {
+      if (pomoRunning) {
+        pomoRunning = false;
+        clearInterval(pomoInterval);
+      } else {
+        if (pomoRemainingSeconds <= 0) pomoRemainingSeconds = pomoTotalSeconds;
+        pomoRunning = true;
+        guardGraceUntil = Date.now() + 3000;
+        pomoInterval = setInterval(() => {
+          if (pomoRemainingSeconds > 0) {
+            pomoRemainingSeconds--;
+            updatePomoUI();
+          } else {
+            pomoRunning = false;
+            clearInterval(pomoInterval);
+            updatePomoUI();
+            playRingtoneSound();
+            showToast("Focus session complete!");
+          }
+        }, 1000);
+      }
+      updatePomoUI();
+    }
+
+    function resetPomodoro() {
+      pomoRunning = false;
+      clearInterval(pomoInterval);
+      pomoRemainingSeconds = pomoTotalSeconds;
+      updatePomoUI();
+    }
+
+    async function toggleFocusGuard() {
+      focusGuardActive = !focusGuardActive;
+      const btn = document.getElementById('focusGuardToggleBtn');
+      const dot = document.getElementById('focusGuardDot');
+      const card = document.getElementById('focusGuardCard');
+      const telemetry = document.getElementById('sensorTelemetry');
+
+      if (focusGuardActive) {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
+        }
+        guardGraceUntil = Date.now() + 3000;
+        btn.classList.add('active');
+        dot.classList.remove('bg-zinc-600');
+        dot.classList.add('bg-[#EF4444]', 'animate-ping');
+        card.classList.add('border-[#EF4444]/50');
+        telemetry.textContent = 'Sensor: Armed (place phone down)';
+        showToast("Focus Guard armed — put phone down");
+      } else {
+        btn.classList.remove('active');
+        dot.classList.add('bg-zinc-600');
+        dot.classList.remove('bg-[#EF4444]', 'animate-ping');
+        card.classList.remove('border-[#EF4444]/50');
+        telemetry.textContent = 'Sensor: Standby';
+      }
+      updatePomoUI();
+    }
+
+    window.addEventListener('devicemotion', (event) => {
+      if (!focusGuardActive || !pomoRunning || focusBreached) return;
+      if (Date.now() < guardGraceUntil) return;
+
+      const acc = event.acceleration || event.accelerationIncludingGravity;
+      if (!acc) return;
+
+      const linMag = event.acceleration
+        ? Math.hypot(event.acceleration.x || 0, event.acceleration.y || 0, event.acceleration.z || 0)
+        : Math.abs(Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0) - 9.81);
+
+      document.getElementById('sensorTelemetry').textContent = `Motion: ${linMag.toFixed(2)} m/s²`;
+
+      if (linMag > 1.85) {
+        triggerFocusBreach('Phone movement detected while Focus Guard was active.');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && focusGuardActive && pomoRunning && !focusBreached && Date.now() >= guardGraceUntil) {
+        triggerFocusBreach('Phone lifted or app switched during Focus Guard.');
+      }
+    });
+
+    function triggerFocusBreach(reason) {
+      if (focusBreached) return;
+      focusBreached = true;
+
+      if (pomoRunning) {
+        pomoRunning = false;
+        clearInterval(pomoInterval);
+        updatePomoUI();
+      }
+
+      document.getElementById('breachReasonText').textContent = `${reason} Your Pomodoro timer has been paused.`;
+      document.getElementById('focusBreachOverlay').classList.remove('hidden');
+
+      playRingtoneSound('crisp_alert');
+      if (focusAlarmInterval) clearInterval(focusAlarmInterval);
+      focusAlarmInterval = setInterval(() => playRingtoneSound('crisp_alert'), 1800);
+    }
+
+    function dismissFocusBreach(resumeTimer) {
+      focusBreached = false;
+      document.getElementById('focusBreachOverlay').classList.add('hidden');
+      if (focusAlarmInterval) {
+        clearInterval(focusAlarmInterval);
+        focusAlarmInterval = null;
+      }
+      if (resumeTimer) {
+        guardGraceUntil = Date.now() + 3000;
+        if (!pomoRunning) togglePomodoro();
+      } else if (focusGuardActive) {
+        toggleFocusGuard();
+      }
+    }
+
+    /* ==========================================================================
+       11. STOPWATCH TASK TRACKER (Accurate Timing & Reliable Save)
+       ========================================================================== */
+    let swRunning = false;
+    let swElapsedMs = 0;
+    let swLastTick = 0;
+    let swRafId = null;
+
+    function formatStopwatch(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      const centis = Math.floor((ms % 1000) / 10);
+      return {
+        hms: `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`,
+        cs: `.${String(centis).padStart(2, '0')} sec`,
+        human: hrs > 0 ? `${hrs}h ${mins}m ${secs}s` : mins > 0 ? `${mins}m ${secs}s` : `${secs}.${String(centis).padStart(2, '0')}s`
+      };
+    }
+
+    function updateStopwatchLoop() {
+      if (!swRunning) return;
+      const now = performance.now();
+      swElapsedMs += (now - swLastTick);
+      swLastTick = now;
+
+      const fmt = formatStopwatch(swElapsedMs);
+      document.getElementById('stopwatchDisplay').textContent = fmt.hms;
+      document.getElementById('stopwatchMsDisplay').textContent = fmt.cs;
+
+      swRafId = requestAnimationFrame(updateStopwatchLoop);
+    }
+
+    function startOrPauseStopwatch() {
+      const btn = document.getElementById('swStartPauseBtn');
+      const dot = document.getElementById('swLiveIndicator');
+
+      if (!swRunning) {
+        swRunning = true;
+        swLastTick = performance.now();
+        btn.innerHTML = `<i class="fa-solid fa-pause"></i> Pause`;
+        dot.classList.remove('bg-zinc-700');
+        dot.classList.add('bg-[#EF4444]', 'animate-ping');
+        swRafId = requestAnimationFrame(updateStopwatchLoop);
+      } else {
+        swRunning = false;
+        if (swRafId) cancelAnimationFrame(swRafId);
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> Resume`;
+        dot.classList.add('bg-zinc-700');
+        dot.classList.remove('bg-[#EF4444]', 'animate-ping');
+      }
+    }
+
+    function stopAndSaveStopwatchTask() {
+      if (swRunning) {
+        swRunning = false;
+        if (swRafId) cancelAnimationFrame(swRafId);
+      }
+
+      const nameInput = document.getElementById('swTaskName');
+      const rawName = nameInput.value.trim();
+      const taskTitle = rawName || `Timed Task (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+
+      if (swElapsedMs < 200) {
+        showToast("Start the stopwatch before saving");
+        return;
+      }
+
+      const fmt = formatStopwatch(swElapsedMs);
+      const folderId = document.getElementById('swFolderSelect').value || appState.folders[0]?.id || 'work';
+      const extraTags = document.getElementById('swExtraTags').value;
+      const tags = extractHashtags(taskTitle, `${extraTags} #stopwatch`);
+
+      appState.tasks.unshift({
+        id: 'sw_t_' + Date.now(),
+        folderId,
+        title: taskTitle,
+        description: `Completed using Stopwatch in ${fmt.human}.`,
+        completed: true,
+        tags,
+        remindDate: '',
+        remindTime: '',
+        notified: true,
+        durationStr: fmt.human,
+        createdAt: Date.now()
+      });
+
+      appState.stopwatchHistory.unshift({
+        id: 'swh_' + Date.now(),
+        title: taskTitle,
+        duration: fmt.human,
+        savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveState();
+
+      swElapsedMs = 0;
+      nameInput.value = '';
+      document.getElementById('swExtraTags').value = '';
+      document.getElementById('stopwatchDisplay').textContent = '00:00:00';
+      document.getElementById('stopwatchMsDisplay').textContent = '.00 sec';
+      document.getElementById('swStartPauseBtn').innerHTML = `<i class="fa-solid fa-play"></i> Start`;
+      const dot = document.getElementById('swLiveIndicator');
+      dot.classList.add('bg-zinc-700');
+      dot.classList.remove('bg-[#EF4444]', 'animate-ping');
+
+      renderAll();
+      showToast(`Saved "${taskTitle}" (${fmt.human})`);
+    }
+
+    function resetStopwatch() {
+      swRunning = false;
+      if (swRafId) cancelAnimationFrame(swRafId);
+      swElapsedMs = 0;
+      document.getElementById('stopwatchDisplay').textContent = '00:00:00';
+      document.getElementById('stopwatchMsDisplay').textContent = '.00 sec';
+      document.getElementById('swStartPauseBtn').innerHTML = `<i class="fa-solid fa-play"></i> Start`;
+      const dot = document.getElementById('swLiveIndicator');
+      dot.classList.add('bg-zinc-700');
+      dot.classList.remove('bg-[#EF4444]', 'animate-ping');
+    }
+
+    function renderStopwatchHistory() {
+      const list = document.getElementById('stopwatchHistoryList');
+      document.getElementById('swHistoryCount').textContent = `${appState.stopwatchHistory.length} total`;
+
+      if (appState.stopwatchHistory.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4 bg-[#121215] border border-[#232329] rounded-2xl">No timed tasks saved yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = appState.stopwatchHistory.slice(0, 12).map(item => `
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#121215] border border-[#232329]">
+          <div class="min-w-0 pr-3">
+            <p class="text-xs font-medium text-white truncate">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Saved at ${item.savedAt}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-[#EF4444]/15 text-[#EF4444] font-mono font-semibold text-xs shrink-0">
+            ${escapeHtml(item.duration)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       12. NAVIGATION & HELPERS
+       ========================================================================== */
+    function switchTab(tabName) {
+      ['tasks', 'calendar', 'pomodoro', 'stopwatch'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          nav.classList.add('text-[#EF4444]', 'bg-[#EF4444]/10');
+          nav.classList.remove('text-zinc-500');
+        } else {
+          view.classList.add('hidden');
+          nav.classList.remove('text-[#EF4444]', 'bg-[#EF4444]/10');
+          nav.classList.add('text-zinc-500');
+        }
+      });
+      if (tabName === 'calendar') renderCalendar();
+    }
+
+    function openModal(id) {
+      if (id === 'ringtoneModal') renderRingtoneSettings();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggleDeviceFrame() {
+      const chassis = document.getElementById('pixelChassis');
+      const label = document.getElementById('frameToggleLabel');
+      chassis.classList.toggle('frameless');
+      label.textContent = chassis.classList.contains('frameless') ? 'Pixel 7 Frame' : 'Fullscreen';
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderFolders();
+      renderTasks();
+      renderSideDrawer();
+      renderCalendar();
+      renderStopwatchHistory();
+      updatePomoUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFreshQuote(false);
+      renderAll();
+    });
+  </script>
+</body>
+</html>
