@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090B" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Nothing Task — Minimal Productivity</title>
@@ -68,96 +70,61 @@
       background-size: 18px 18px;
     }
 
-    /* Sleek Google Pixel 7 Frame */
-    .pixel7-chassis {
-      position: relative;
+    /* Full-viewport app layout — no simulated phone chassis or frame */
+    html, body {
       width: 100%;
-      max-width: 416px;
-      height: 868px;
-      max-height: 92vh;
-      background: linear-gradient(145deg, #27272A, #121214 45%, #1E1E22);
-      border-radius: 48px;
-      padding: 11px;
-      box-shadow:
-        0 0 0 1.5px #323238,
-        0 30px 80px rgba(0, 0, 0, 0.9),
-        0 0 50px rgba(239, 68, 68, 0.06);
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 100%;
+      height: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      display: block;
+      background: #09090B;
+    }
+
+    .pixel7-chassis,
+    .pixel7-chassis.frameless {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #09090B;
+      box-shadow: none;
       display: flex;
       flex-direction: column;
     }
 
-    /* Pixel 7 Physical Side Buttons */
-    .pixel7-chassis::before {
-      content: '';
-      position: absolute;
-      right: -3.5px;
-      top: 170px;
-      width: 3.5px;
-      height: 44px;
-      background: #3F3F46;
-      border-radius: 0 3px 3px 0;
+    .pixel7-chassis::before,
+    .pixel7-chassis::after,
+    .pixel-camera-cutout,
+    .desktop-frame-controls {
+      display: none !important;
     }
 
-    .pixel7-chassis::after {
-      content: '';
-      position: absolute;
-      right: -3.5px;
-      top: 236px;
-      width: 3.5px;
-      height: 84px;
-      background: #3F3F46;
-      border-radius: 0 3px 3px 0;
-    }
-
-    /* Fullscreen Mode */
-    .pixel7-chassis.frameless {
-      max-width: 100vw;
-      width: 100vw;
-      height: 100vh;
-      max-height: 100vh;
-      border-radius: 0;
-      padding: 0;
-      box-shadow: none;
-    }
-    .pixel7-chassis.frameless::before,
-    .pixel7-chassis.frameless::after,
-    .pixel7-chassis.frameless .pixel-camera-cutout {
-      display: none;
-    }
+    .pixel7-screen,
     .pixel7-chassis.frameless .pixel7-screen {
-      border-radius: 0;
-    }
-
-    @media (max-width: 480px) {
-      .pixel7-chassis {
-        max-width: 100vw;
-        width: 100vw;
-        height: 100dvh;
-        max-height: 100dvh;
-        border-radius: 0;
-        padding: 0;
-        box-shadow: none;
-      }
-      .pixel7-chassis::before,
-      .pixel7-chassis::after,
-      .desktop-frame-controls {
-        display: none !important;
-      }
-      .pixel7-screen {
-        border-radius: 0 !important;
-      }
-    }
-
-    .pixel7-screen {
       position: relative;
       width: 100%;
       height: 100%;
-      background-color: #09090B;
-      border-radius: 38px;
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
       overflow: hidden;
+      background: #09090B;
       display: flex;
       flex-direction: column;
+      flex: 1 1 auto;
     }
 
     /* Minimal Scrollbar */
@@ -248,41 +215,11 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-5 select-none">
+<body class="select-none">
 
-  <!-- Minimal Desktop Shell Controls -->
-  <div class="desktop-frame-controls mb-3.5 flex items-center gap-4 bg-[#121215]/90 border border-[#232329] px-4 py-1.5 rounded-full backdrop-blur-md z-30 text-xs text-zinc-400">
-    <span class="flex items-center gap-2 font-medium text-zinc-300">
-      <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
-      Pixel 7 Web APK
-    </span>
-    <span class="text-zinc-700">|</span>
-    <button onclick="toggleDeviceFrame()" class="hover:text-white transition flex items-center gap-1.5">
-      <i class="fa-solid fa-expand text-[11px]"></i>
-      <span id="frameToggleLabel">Fullscreen</span>
-    </button>
-    <span class="text-zinc-700">|</span>
-    <button onclick="openModal('pwaModal')" class="text-[#EF4444] hover:text-red-400 font-medium transition flex items-center gap-1.5">
-      <i class="fa-solid fa-download text-[11px]"></i> Install App
-    </button>
-  </div>
-
-  <!-- GOOGLE PIXEL 7 FRAME -->
-  <div id="pixelChassis" class="pixel7-chassis">
+  <!-- Full-screen app surface -->
+  <div id="pixelChassis" class="pixel7-chassis frameless">
     <div class="pixel7-screen dot-canvas">
-
-      <!-- Clean Pixel 7 Status Bar -->
-      <div class="w-full px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-medium text-zinc-400 shrink-0">
-        <span id="statusClock" class="font-mono text-zinc-200">01:35</span>
-        <div class="pixel-camera-cutout w-3.5 h-3.5 rounded-full bg-black border border-zinc-800 flex items-center justify-center">
-          <div class="w-1.5 h-1.5 rounded-full bg-zinc-900"></div>
-        </div>
-        <div class="flex items-center gap-2 text-[10px]">
-          <span class="text-[#EF4444] font-semibold">5G</span>
-          <i class="fa-solid fa-wifi"></i>
-          <i class="fa-solid fa-battery-three-quarters text-zinc-200"></i>
-        </div>
-      </div>
 
       <!-- CLEAN TOP HEADER (Airy, Single-Row Navigation) -->
       <header class="px-5 py-3 flex items-center justify-between shrink-0">
@@ -826,29 +763,9 @@
     /* ==========================================================================
        1. PWA MANIFEST INITIALIZATION (Web APK Support)
        ========================================================================== */
-    (function initPWA() {
-      try {
-        const manifest = {
-          name: "Nothing Task — Minimal Productivity",
-          short_name: "Nothing Task",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#09090B",
-          theme_color: "#09090B",
-          description: "Minimal black & crimson productivity app with reminders, calendar, focus guard, and stopwatch.",
-          icons: [{
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2309090B'/%3E%3Ccircle cx='138' cy='54' r='12' fill='%23EF4444'/%3E%3Ctext x='92' y='118' font-family='sans-serif' font-size='76' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E",
-            sizes: "192x192",
-            type: "image/svg+xml"
-          }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (e) {}
-    })();
+    // The install manifest is served as a normal same-origin file (manifest.webmanifest).
+    // This is required for reliable Chrome installability; a Blob URL manifest is not sufficient.
+
 
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -865,6 +782,8 @@
           deferredInstallPrompt = null;
           closeModal('pwaModal');
         });
+      } else {
+        showToast('In Chrome, use ⋮ → Install app / Add to Home screen. HTTPS hosting is required.');
       }
     }
 
@@ -1789,57 +1708,135 @@
       updatePomoUI();
     }
 
+    let focusSensorActive = false;
+    let phoneDownConfirmed = false;
+    let faceDownCandidateSince = 0;
+    let liftCandidateSince = 0;
+    let sensorLastReadingAt = 0;
+    let sensorUnavailable = false;
+    let orientationEventCount = 0;
+    let orientationCalibrationUntil = 0;
+
+    async function requestFocusSensorPermission() {
+      if (!window.isSecureContext) {
+        throw new Error('Motion sensors require a secure HTTPS website.');
+      }
+      if (!('DeviceOrientationEvent' in window)) {
+        throw new Error('This browser does not provide the orientation sensor needed for accurate face-down detection.');
+      }
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const result = await DeviceOrientationEvent.requestPermission();
+        if (result !== 'granted') throw new Error('Orientation permission was not granted.');
+      }
+    }
+
     async function toggleFocusGuard() {
-      focusGuardActive = !focusGuardActive;
       const btn = document.getElementById('focusGuardToggleBtn');
       const dot = document.getElementById('focusGuardDot');
       const card = document.getElementById('focusGuardCard');
       const telemetry = document.getElementById('sensorTelemetry');
 
       if (focusGuardActive) {
-        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-          try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
-        }
-        guardGraceUntil = Date.now() + 3000;
-        btn.classList.add('active');
-        dot.classList.remove('bg-zinc-600');
-        dot.classList.add('bg-[#EF4444]', 'animate-ping');
-        card.classList.add('border-[#EF4444]/50');
-        telemetry.textContent = 'Sensor: Armed (place phone down)';
-        showToast("Focus Guard armed — put phone down");
-      } else {
+        focusGuardActive = false;
+        focusSensorActive = false;
+        phoneDownConfirmed = false;
+        faceDownCandidateSince = 0;
+        liftCandidateSince = 0;
         btn.classList.remove('active');
         dot.classList.add('bg-zinc-600');
         dot.classList.remove('bg-[#EF4444]', 'animate-ping');
         card.classList.remove('border-[#EF4444]/50');
         telemetry.textContent = 'Sensor: Standby';
+        updatePomoUI();
+        return;
       }
-      updatePomoUI();
+
+      try {
+        await requestFocusSensorPermission();
+        focusGuardActive = true;
+        focusSensorActive = true;
+        phoneDownConfirmed = false;
+        faceDownCandidateSince = 0;
+        liftCandidateSince = 0;
+        sensorLastReadingAt = 0;
+        orientationEventCount = 0;
+        orientationCalibrationUntil = Date.now() + 1800;
+        guardGraceUntil = Date.now() + 1800;
+
+        btn.classList.add('active');
+        dot.classList.remove('bg-zinc-600');
+        dot.classList.add('bg-[#EF4444]', 'animate-ping');
+        card.classList.add('border-[#EF4444]/50');
+        telemetry.textContent = 'Sensor: Hold phone face-down to arm';
+        showToast('Focus Guard armed. Place the phone face-down and keep it still.');
+        updatePomoUI();
+
+        setTimeout(() => {
+          if (focusGuardActive && orientationEventCount === 0) {
+            telemetry.textContent = 'No orientation readings — check HTTPS and browser sensor access';
+          }
+        }, 4000);
+      } catch (error) {
+        focusGuardActive = false;
+        focusSensorActive = false;
+        telemetry.textContent = 'Sensor unavailable: ' + error.message;
+        showToast(error.message);
+      }
     }
 
-    window.addEventListener('devicemotion', (event) => {
-      if (!focusGuardActive || !pomoRunning || focusBreached) return;
-      if (Date.now() < guardGraceUntil) return;
+    function isPhoneFaceDown(event) {
+      if (event.beta == null || event.gamma == null) return null;
+      // In portrait orientation a flat, screen-down Pixel reports beta close
+      // to +/-180°. The wider tolerance allows a slightly uneven surface.
+      return Math.abs(event.beta) >= 145 && Math.abs(event.gamma) <= 55;
+    }
 
-      const acc = event.acceleration || event.accelerationIncludingGravity;
-      if (!acc) return;
+    window.addEventListener('deviceorientation', (event) => {
+      if (!focusGuardActive || !focusSensorActive || focusBreached) return;
+      const telemetry = document.getElementById('sensorTelemetry');
+      const down = isPhoneFaceDown(event);
+      if (down === null) return;
 
-      const linMag = event.acceleration
-        ? Math.hypot(event.acceleration.x || 0, event.acceleration.y || 0, event.acceleration.z || 0)
-        : Math.abs(Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0) - 9.81);
+      sensorLastReadingAt = Date.now();
+      orientationEventCount++;
+      if (Date.now() < orientationCalibrationUntil || Date.now() < guardGraceUntil) return;
 
-      document.getElementById('sensorTelemetry').textContent = `Motion: ${linMag.toFixed(2)} m/s²`;
+      const now = Date.now();
 
-      if (linMag > 1.85) {
-        triggerFocusBreach('Phone movement detected while Focus Guard was active.');
+      if (down) {
+        liftCandidateSince = 0;
+        if (!phoneDownConfirmed) {
+          if (!faceDownCandidateSince) faceDownCandidateSince = now;
+          const heldFor = now - faceDownCandidateSince;
+          if (heldFor >= 1100) {
+            phoneDownConfirmed = true;
+            faceDownCandidateSince = 0;
+            telemetry.textContent = 'Sensor: Face-down confirmed · Focus protected';
+          } else {
+            telemetry.textContent = 'Sensor: Keep phone face-down and still…';
+          }
+        }
+        return;
       }
-    });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && focusGuardActive && pomoRunning && !focusBreached && Date.now() >= guardGraceUntil) {
-        triggerFocusBreach('Phone lifted or app switched during Focus Guard.');
+      faceDownCandidateSince = 0;
+      if (phoneDownConfirmed && pomoRunning) {
+        if (!liftCandidateSince) liftCandidateSince = now;
+        if (now - liftCandidateSince >= 850) {
+          telemetry.textContent = 'Phone lifted — focus interrupted';
+          triggerFocusBreach('Phone was lifted from the face-down position.');
+        } else {
+          telemetry.textContent = 'Sensor: Lift detected — confirming…';
+        }
+      } else if (!phoneDownConfirmed) {
+        telemetry.textContent = 'Sensor: Place phone face-down to arm protection';
       }
-    });
+    }, true);
+
+    // Deliberately do not use raw accelerometer movement as a breach trigger:
+    // setting the phone down itself creates a large acceleration spike and was
+    // the cause of the false alarm. Face-down -> lifted orientation is the
+    // reliable state transition used on Pixel devices.
 
     function triggerFocusBreach(reason) {
       if (focusBreached) return;
@@ -2085,6 +2082,16 @@
       loadFreshQuote(false);
       renderAll();
     });
+
+    // Offline app shell + notification click handling. The service worker is
+    // intentionally registered from a same-origin HTTPS URL.
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(reg => console.log('Nothing Task service worker ready:', reg.scope))
+          .catch(err => console.error('Service worker registration failed:', err));
+      });
+    }
   </script>
 </body>
 </html>
